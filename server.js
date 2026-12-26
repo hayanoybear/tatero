@@ -3,18 +3,18 @@
 /**
  * 縦郎（縦書きワープロ）サーバー側 Code.gs
  * 版: 2026-12-24 v2（新フェーズ1：複数シート・カスタムフォント・ユーザーデータを追加）
- * ※ 保存フォルダ名は命令書どおり TateDocs_Files / TateDocs_Fonts のまま。
+ * ※ 保存フォルダ名は命令書どおり 「文書」 / 「フォント」 のまま。
  *
  * 役割
  *   - Webアプリの入口（doGet）と HTML の読み込み（include）
- *   - Googleドライブの専用フォルダ「TateDocs_Files」の作成と管理
+ *   - Googleドライブの専用フォルダ「「文書」」の作成と管理
  *   - 文書（.tatedoc.json）の一覧・新規作成・読込・保存・名前変更・コピー・ゴミ箱
  *   - 変更履歴（自動・手動スナップショット、復元、版からコピー）
  *   - テンプレート（白紙、小説原稿、作文・原稿用紙、挨拶状、レポート、式辞・祝辞）
  *   - 書き出し（Googleドキュメント、テキスト、青空文庫形式、HTML）
  *   - 画面の設定（テーマ、ホイール横スクロールなど）の保存
  *   - 1つの文書に複数のシート（本編・プロット・設定資料など）
- *   - カスタムフォントの保存と配信（TateDocs_Fonts フォルダ、分割アップロード・分割ダウンロード）
+ *   - カスタムフォントの保存と配信（「フォント」 フォルダ、分割アップロード・分割ダウンロード）
  *   - 定型文・Google Fonts の追加リストなど、ユーザーごとのデータ（ドライブのJSON）
  *
  * 画面（クライアント）から呼べる関数は名前の最後に「_」が付いていないものだけ。
@@ -32,8 +32,8 @@ var APP_NAME = '縦郎';
 var APP_VERSION = '2026-12-25 v21';
 var SCHEMA_VERSION = 2;
 
-var ROOT_FOLDER_NAME = 'TateDocs_Files';
-var FONT_FOLDER_NAME = 'TateDocs_Fonts';
+var ROOT_FOLDER_NAME = '文書';
+var FONT_FOLDER_NAME = 'フォント';
 var USER_DATA_FILE = '_ユーザーデータ.json';
 var HISTORY_FOLDER_NAME = '_履歴';
 var EXPORT_FOLDER_NAME = '書き出し';
@@ -658,7 +658,7 @@ function saveUserData(partial) {
   });
 }
 
-// ---- カスタムフォント（TateDocs_Fonts フォルダ） ----
+// ---- カスタムフォント（「フォント」 フォルダ） ----
 
 /**
  * 追加したフォントの一覧。
@@ -709,7 +709,7 @@ function uploadFontChunk(uploadId, index, base64) {
 }
 
 /**
- * アップロードを仕上げる。分割を順につなぎ、形を確かめてから TateDocs_Fonts に保存する。
+ * アップロードを仕上げる。分割を順につなぎ、形を確かめてから 「フォント」 に保存する。
  */
 function finishFontUpload(uploadId, totalChunks) {
   return api_(function () {
@@ -828,7 +828,7 @@ function findHistoryFolder_(docId, create) {
 }
 
 /**
- * ID を確かめてから文書ファイルを返す。TateDocs_Files の直下にある .tatedoc.json だけ扱う
+ * ID を確かめてから文書ファイルを返す。「文書」 の直下にある .tatedoc.json だけ扱う
  * （ほかのドライブのファイルを読み書きさせないため）。
  */
 function getDocFile_(docId) {
@@ -847,7 +847,7 @@ function getDocFile_(docId) {
   while (parents.hasNext()) {
     if (parents.next().getId() === rootId) { inRoot = true; break; }
   }
-  if (!inRoot) throw appError_('FORBIDDEN', 'この文書は TateDocs_Files フォルダの中にありません。');
+  if (!inRoot) throw appError_('FORBIDDEN', 'この文書は 「文書」 フォルダの中にありません。');
   return file;
 }
 
@@ -1044,7 +1044,7 @@ function mergeDocForSave_(current, payload) {
 // ===================================================================
 // 5. 変更履歴（スナップショット）
 // ===================================================================
-// 保存場所: TateDocs_Files/_履歴/<文書ID>/v_<yyyyMMdd-HHmmss>_<auto|manual>_r<版>.json
+// 保存場所: 「文書」/_履歴/<文書ID>/v_<yyyyMMdd-HHmmss>_<auto|manual>_r<版>.json
 // ファイルの説明（description）に名前（ラベル）を入れておき、一覧は中身を読まずに作る。
 
 function createSnapshotInternal_(docFile, doc, kind, label) {
@@ -2230,7 +2230,7 @@ function getFontFile_(fontId) {
   var parents = file.getParents();
   var ok = false;
   while (parents.hasNext()) { if (parents.next().getId() === folderId) { ok = true; break; } }
-  if (!ok || !fontExt_(file.getName())) throw appError_('FORBIDDEN', 'TateDocs_Fonts フォルダのフォントではありません。');
+  if (!ok || !fontExt_(file.getName())) throw appError_('FORBIDDEN', '「フォント」 フォルダのフォントではありません。');
   return file;
 }
 
@@ -2454,7 +2454,7 @@ function toKanjiNumber_(n) {
 // ===================================================================
 
 /**
- * GASエディタで関数「selfTest」を選んで実行すると、保存フォルダ（TateDocs_Files・TateDocs_Fonts）を作り、
+ * GASエディタで関数「selfTest」を選んで実行すると、保存フォルダ（「文書」・「フォント」）を作り、
  * テスト用の文書を作って保存・履歴・書き出しまで試し、最後にゴミ箱へ入れる。
  * 結果は「実行ログ」に出る。
  */
