@@ -1,7 +1,10 @@
-/* 縦郎 GitHub版：GAS のかわりに、ブラウザの中で Code.gs を動かすしくみ（G2）
+/* 縦郎 GitHub版：GAS のかわりに、ブラウザの中で Code.gs を動かすしくみ（G3）
  * - DriveApp などを、端末の中の保存（IndexedDB）で置きかえる。
  * - Google でログインしたときは、同じ中身を Google ドライブの「縦郎」フォルダにも写す（権限は drive.file だけ）。
  *   開くときにドライブから新しいものを読み、書いたものは数秒あとにドライブへ送る。新しい方を残す。
+ * - 履歴・フォント・定型文などはファイルなので、文書と同じように写す。大きいファイル（4MB より上）は分けて送る。
+ * - 設定は、人ごとのもの（見た目の色、校正、音読の速さなど）だけを「設定.json」で端末の間にそろえる。
+ *   画面の倍率やパネルの出し入れのように端末で変えたいものは、その端末の中だけに残す。
  * - google.script.run は、同じページの中の関数を順に呼ぶ。
  */
 (function () {
@@ -182,7 +185,7 @@
       getUserProperties: function () {
         return {
           getProperty: function (k) { return props.has(k) ? props.get(k) : null; },
-          setProperty: function (k, v) { props.set(k, String(v)); dirtyProps.add(k); },
+          setProperty: function (k, v) { var old = props.get(k); props.set(k, String(v)); dirtyProps.add(k); if (k === PROP_SETTINGS) noteSettings(old, String(v)); },
           deleteProperty: function (k) { props.delete(k); dirtyProps.add(k); }
         };
       }
@@ -273,6 +276,22 @@
       '\r\n--' + bd + '--';
     return { body: body, type: 'multipart/related; boundary=' + bd };
   }
+  var BIG = 4 * 1024 * 1024;
+  /** 大きいファイルは、場所をもらってから中身を送る（resumable）。うまくいかないときは multipart で送る */
+  function sendBig(method, url, meta, bytes, type) {
+    var sep = url.indexOf('?') >= 0 ? '&' : '?';
+    return api(method, url + sep + 'uploadType=resumable', JSON.stringify(meta), {
+      'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': type, 'X-Upload-Content-Length': String(bytes.length)
+    }).then(function (r) {
+      var loc = r.headers.get('Location') || r.headers.get('location');
+      if (!loc || !/^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files/.test(loc)) throw new Error('no location');
+      return api('PUT', loc, bytes, { 'Content-Type': type });
+    }).catch(function (e) {
+      if (e && (e.authLost || e.status)) throw e;
+      var mp = multipart(meta, bytes, type);
+      return api(method, url + sep + 'uploadType=multipart', mp.body, { 'Content-Type': mp.type });
+    }).then(function (r) { return r.json(); });
+  }
   /** 1つを送る。親を先に送ってあること */
   function pushOne(id) {
     var o = all.get(id);
@@ -285,6 +304,7 @@
       if (parentDrive) meta.parents = [parentDrive];
       var p;
       if (o.kind === 'folder') p = apiJson('POST', API + '/files?fields=' + FIELDS, meta);
+      else if (o.bytes.length > BIG) p = sendBig('POST', UPLOAD + '/files?fields=' + FIELDS, meta, o.bytes, meta.mimeType);
       else { var mp = multipart(meta, o.bytes, meta.mimeType); p = api('POST', UPLOAD + '/files?uploadType=multipart&fields=' + FIELDS, mp.body, { 'Content-Type': mp.type }).then(function (r) { return r.json(); }); }
       return p.then(function (f) { drive.map.set(id, { id: f.id, u: o.updated, parent: parentDrive }); if (id === ROOT_ID) drive.rootDriveId = f.id; });
     }
@@ -293,9 +313,12 @@
     var done = function () { drive.map.set(id, { id: known.id, u: o.updated, parent: parentDrive || known.parent }); };
     if (o.kind === 'folder') return apiJson('PATCH', API + '/files/' + known.id + qs, meta).then(done);
     var mt = meta.mimeType; delete meta.mimeType;
+    if (o.bytes.length > BIG) return sendBig('PATCH', UPLOAD + '/files/' + known.id + qs, meta, o.bytes, mt).then(done);
     var mp2 = multipart(meta, o.bytes, mt);
     return api('PATCH', UPLOAD + '/files/' + known.id + qs + '&uploadType=multipart', mp2.body, { 'Content-Type': mp2.type }).then(done);
   }
+  /** フォントの分割アップロードなどの一時フォルダの中は、ドライブに送らない */
+  function isTemp(o) { var p = o, d = 0; while (p && d < 50) { if (p.kind === 'folder' && /^_(upload|save)_/.test(p.name || '')) return true; p = all.get(p.parentId); d++; } return false; }
   function depth(o) { var d = 0, p = o; while (p && p.parentId && d < 50) { p = all.get(p.parentId); d++; } return d; }
   function schedulePush() {
     if (drive.timer) clearTimeout(drive.timer);
@@ -304,13 +327,14 @@
   }
   function pushPending() {
     drive.timer = null;
-    if (drive.pushing) return drive.pushing.then(function () { if (drive.pending.size) schedulePush(); });
-    if (!drive.on || !drive.pending.size) { status(); return Promise.resolve(); }
-    var ids = Array.from(drive.pending).filter(function (id) { return all.has(id); });
+    if (drive.pushing) return drive.pushing.then(function () { if (drive.pending.size || drive.settingsDirty) schedulePush(); });
+    if (!drive.on || (!drive.pending.size && !drive.settingsDirty)) { status(); return Promise.resolve(); }
+    Array.from(drive.pending).forEach(function (id) { var o = all.get(id); if (!o || isTemp(o)) drive.pending.delete(id); });
+    var ids = Array.from(drive.pending);
     ids.sort(function (a, b) { var A = all.get(a), B = all.get(b); return (A.kind === 'folder' ? 0 : 1) - (B.kind === 'folder' ? 0 : 1) || depth(A) - depth(B); });
     drive.pushing = ids.reduce(function (chain, id) {
       return chain.then(function () { return pushOne(id).then(function () { drive.pending.delete(id); }); });
-    }, Promise.resolve()).then(function () {
+    }, Promise.resolve()).then(function () { return pushSettings(); }).then(function () {
       drive.failures = 0; drive.lost = false;
     }, function (e) {
       if (e && e.authLost) drive.lost = true;
@@ -331,11 +355,14 @@
       var need = [];
       files.forEach(function (f) {
         var a = f.appProperties || {};
+        if (a.sync === 'settings') { if (!f.trashed && (!drive.settingsId || Number(a.u) > (drive.settingsU || 0))) { drive.settingsId = f.id; drive.settingsU = Number(a.u) || 0; } return; }
         if (!a.tid) return;
         var u = Number(a.u) || 0;
         drive.map.set(a.tid, { id: f.id, u: u, parent: (f.parents || [])[0] });
         if (a.tid === ROOT_ID) drive.rootDriveId = f.id;
         var local = all.get(a.tid);
+        // ゴミ箱に入った履歴やフォントは、この端末になければ読まない（文書はゴミ箱の一覧に出すので読む）
+        if (!local && f.trashed && a.k !== 'folder' && !/\.tatedoc\.json$/.test(f.name || '')) return;
         if (!local || (local.updated || 0) < u) need.push(f);
       });
       var done = 0;
@@ -353,9 +380,16 @@
       var worker = function () { var f = queue2.shift(); return f ? getOne(f).then(worker) : Promise.resolve(); };
       return Promise.all([worker(), worker(), worker(), worker()]).then(function () {
         // 手元の方が新しいもの・ドライブにないものは送る
-        all.forEach(function (o, id) { var m = drive.map.get(id); if (!m || (o.updated || 0) > m.u) drive.pending.add(id); });
+        all.forEach(function (o, id) { var m = drive.map.get(id); if ((!m || (o.updated || 0) > m.u) && !isTemp(o)) drive.pending.add(id); });
         var ids = Array.from(dirty); dirty.clear();
-        return writeLocal(ids).then(function () { return files.length; });
+        return writeLocal(ids).then(function () {
+          return readRemoteSettings().then(function (r) { if (r) applyRemoteSettings(r); return r; }, function (e) { if (e && e.authLost) throw e; return null; });
+        }).then(function (r) {
+          // この端末の方が新しい設定があれば送る
+          var rk = r && r.keys && typeof r.keys === 'object' ? r.keys : {}, l = localSettings();
+          if (Object.keys(l).some(function (k) { return !rk[k] || l[k].u > (Number(rk[k].u) || 0); })) drive.settingsDirty = true;
+          return flush();
+        }).then(function () { return files.length; });
       });
     });
   }
@@ -408,6 +442,91 @@
   }
   function hideGate() { var g = document.getElementById('ttGate'); if (g) g.remove(); }
 
+  // ---------- 設定を端末の間でそろえる ----------
+  var PROP_SETTINGS = 'TATEDOCS_SETTINGS';
+  var PROP_SYNC = 'TATERO_SYNC_STAMPS'; // どの設定をいつ変えたか（この端末の中だけ）
+  var SYNC_SETTING_KEYS = ['theme', 'privacyFilter', 'displayName', 'autosaveDelayMs', 'showMarks', 'pageGuides', 'autoTcy', 'autoPunct',
+    'proofStyle', 'speechRate', 'speechPitch', 'wheelHorizontal', 'wheelSpeed'];
+  var SYNC_LS_KEYS = ['tatero_proof_rules', 'tatero_epub_author'];
+  var SETTINGS_NAME = '設定.json';
+  var MAX_LS_VALUE = 200000;
+  var lsSetRaw = Storage.prototype.setItem, lsRemoveRaw = Storage.prototype.removeItem;
+  function stamps() { try { return JSON.parse(props.get(PROP_SYNC) || '{}') || {}; } catch (e) { return {}; } }
+  function saveStamps(st) { props.set(PROP_SYNC, JSON.stringify(st)); dirtyProps.add(PROP_SYNC); }
+  function parseObj(raw) { try { var o = JSON.parse(raw || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function settingsChanged() { drive.settingsDirty = true; if (drive.on) schedulePush(); }
+  /** Code.gs が設定を書いたとき、人ごとの設定で変わったものに時刻をつける */
+  function noteSettings(oldRaw, newRaw) {
+    var a = parseObj(oldRaw), b = parseObj(newRaw), st = stamps(), changed = false;
+    SYNC_SETTING_KEYS.forEach(function (k) { if (b.hasOwnProperty(k) && JSON.stringify(a[k]) !== JSON.stringify(b[k])) { st['s:' + k] = stamp(); changed = true; } });
+    if (changed) { saveStamps(st); settingsChanged(); }
+  }
+  // 校正の自分ルールと、EPUB の作者名は、画面が localStorage に書く。書いたときに時刻をつける
+  function noteLs(k) {
+    var st = stamps(); st['l:' + k] = stamp(); saveStamps(st); settingsChanged();
+    flush();
+  }
+  Storage.prototype.setItem = function (k, v) { lsSetRaw.call(this, k, v); if (this === window.localStorage && SYNC_LS_KEYS.indexOf(k) >= 0) noteLs(k); };
+  Storage.prototype.removeItem = function (k) { lsRemoveRaw.call(this, k); if (this === window.localStorage && SYNC_LS_KEYS.indexOf(k) >= 0) noteLs(k); };
+  /** この端末の、人ごとの設定（変えたことのあるものだけ） */
+  function localSettings() {
+    var st = stamps(), cur = parseObj(props.get(PROP_SETTINGS)), out = {};
+    SYNC_SETTING_KEYS.forEach(function (k) { var u = st['s:' + k]; if (u && cur.hasOwnProperty(k)) out['s:' + k] = { v: cur[k], u: u }; });
+    SYNC_LS_KEYS.forEach(function (k) { var u = st['l:' + k]; if (u) { var v = null; try { v = localStorage.getItem(k); } catch (e) { /* なし */ } out['l:' + k] = { v: v, u: u }; } });
+    return out;
+  }
+  function okValue(key, v) {
+    if (key.indexOf('l:') === 0) return v === null || (typeof v === 'string' && v.length <= MAX_LS_VALUE);
+    return v === null || ['string', 'number', 'boolean'].indexOf(typeof v) >= 0 && String(v).length <= 200;
+  }
+  /** ドライブの設定のうち、この端末より新しいものを入れる。入れたら true */
+  function applyRemoteSettings(remote) {
+    var keys = remote && remote.keys && typeof remote.keys === 'object' ? remote.keys : {};
+    var st = stamps(), cur = parseObj(props.get(PROP_SETTINGS)), changedProps = false, any = false;
+    Object.keys(keys).forEach(function (key) {
+      var e = keys[key]; if (!e || typeof e !== 'object') return;
+      var u = Number(e.u) || 0;
+      if (u <= (st[key] || 0) || !okValue(key, e.v)) return;
+      var name = key.slice(2);
+      if (key.indexOf('s:') === 0 && SYNC_SETTING_KEYS.indexOf(name) >= 0) { cur[name] = e.v; changedProps = true; }
+      else if (key.indexOf('l:') === 0 && SYNC_LS_KEYS.indexOf(name) >= 0) {
+        try { if (e.v === null) lsRemoveRaw.call(localStorage, name); else lsSetRaw.call(localStorage, name, e.v); } catch (x) { return; }
+      } else return;
+      st[key] = u; any = true;
+    });
+    if (changedProps) { props.set(PROP_SETTINGS, JSON.stringify(cur)); dirtyProps.add(PROP_SETTINGS); }
+    if (any) saveStamps(st);
+    return any;
+  }
+  function mergedSettings(remote) {
+    var out = {}, l = localSettings(), r = remote && remote.keys && typeof remote.keys === 'object' ? remote.keys : {};
+    Object.keys(r).forEach(function (k) { if (r[k] && okValue(k, r[k].v)) out[k] = { v: r[k].v, u: Number(r[k].u) || 0 }; });
+    Object.keys(l).forEach(function (k) { if (!out[k] || l[k].u >= out[k].u) out[k] = l[k]; });
+    return { format: 'tatero-settings', version: 1, keys: out };
+  }
+  function readRemoteSettings() {
+    if (!drive.settingsId) return Promise.resolve(null);
+    return api('GET', API + '/files/' + drive.settingsId + '?alt=media').then(function (r) { return r.text(); }).then(function (t) { return parseObj(t); });
+  }
+  /** 設定をドライブに送る（送る前にドライブの方を読んで、新しいものは残す） */
+  function pushSettings() {
+    if (!drive.settingsDirty) return Promise.resolve();
+    drive.settingsDirty = false;
+    return readRemoteSettings().then(function (remote) {
+      if (remote) applyRemoteSettings(remote);
+      var body = enc.encode(JSON.stringify(mergedSettings(remote)));
+      var meta = { name: SETTINGS_NAME, appProperties: { tatero: '1', sync: 'settings', u: String(Date.now()) } };
+      if (drive.settingsId) {
+        var mp = multipart(meta, body, 'application/json');
+        return api('PATCH', UPLOAD + '/files/' + drive.settingsId + '?uploadType=multipart&fields=id', mp.body, { 'Content-Type': mp.type });
+      }
+      if (!drive.rootDriveId) return Promise.reject(new Error('「縦郎」フォルダがまだドライブにありません'));
+      meta.parents = [drive.rootDriveId]; meta.mimeType = 'application/json';
+      var mp2 = multipart(meta, body, 'application/json');
+      return api('POST', UPLOAD + '/files?uploadType=multipart&fields=id', mp2.body, { 'Content-Type': mp2.type }).then(function (r) { return r.json(); }).then(function (f) { drive.settingsId = f.id; });
+    }).then(function () { return flush(); }, function (e) { drive.settingsDirty = true; throw e; });
+  }
+
   /** ログインして、アカウントの保存場所を開き、ドライブと合わせる */
   function connect(interactive, say) {
     return getToken(interactive).then(function () {
@@ -435,6 +554,7 @@
       if (!res[0].length) return;
       res[0].forEach(function (r) { if (r.kind === 'folder') new Folder(r); else new File(r); dirty.add(r.id); drive.pending.add(r.id); });
       res[1].forEach(function (r) { props.set(r.k, r.v); dirtyProps.add(r.k); });
+      if (Object.keys(stamps()).length) drive.settingsDirty = true;
       if (res[2]) res[2].close();
       return flush();
     });
@@ -471,11 +591,11 @@
     } else if (bar) bar.remove();
   }
   window.addEventListener('beforeunload', function (e) {
-    if (drive.on && (drive.pending.size || drive.pushing)) { pushPending(); e.preventDefault(); e.returnValue = ''; }
+    if (drive.on && (drive.pending.size || drive.settingsDirty || drive.pushing)) { pushPending(); e.preventDefault(); e.returnValue = ''; }
   });
   // トークンが切れる少し前に、だまってもらい直す（窓が出ないときだけうまくいく）
   setInterval(function () {
-    if (drive.on && token && Date.now() > tokenExp - 5 * 60000 && !tokenWait) getToken(false).then(function () { if (drive.pending.size) schedulePush(); }, function () { drive.lost = true; status(); });
+    if (drive.on && token && Date.now() > tokenExp - 5 * 60000 && !tokenWait) getToken(false).then(function () { if (drive.pending.size || drive.settingsDirty) schedulePush(); }, function () { drive.lost = true; status(); });
   }, 60000);
   window.__tateroDrive = { state: drive, push: pushPending, pull: function () { return pullAll(); }, all: all };
 
