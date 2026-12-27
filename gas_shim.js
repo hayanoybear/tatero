@@ -1,10 +1,11 @@
-/* 縦郎 GitHub版：GAS のかわりに、ブラウザの中で Code.gs を動かすしくみ（G3）
+/* 縦郎 GitHub版：GAS のかわりに、ブラウザの中で Code.gs を動かすしくみ（G4）
  * - DriveApp などを、端末の中の保存（IndexedDB）で置きかえる。
  * - Google でログインしたときは、同じ中身を Google ドライブの「縦郎」フォルダにも写す（権限は drive.file だけ）。
  *   開くときにドライブから新しいものを読み、書いたものは数秒あとにドライブへ送る。新しい方を残す。
  * - 履歴・フォント・定型文などはファイルなので、文書と同じように写す。大きいファイル（4MB より上）は分けて送る。
  * - 設定は、人ごとのもの（見た目の色、校正、音読の速さなど）だけを「設定.json」で端末の間にそろえる。
  *   画面の倍率やパネルの出し入れのように端末で変えたいものは、その端末の中だけに残す。
+ * - Google ドキュメントへの書き出しは、Word の形を作ってドライブに送り、Google ドキュメントに変えてもらう（つないでいるときだけ）。
  * - google.script.run は、同じページの中の関数を順に呼ぶ。
  */
 (function () {
@@ -619,8 +620,55 @@
 
   // ---------- 呼び出し ----------
   var queue = Promise.resolve();
+  // ---------- Google ドキュメントへの書き出し ----------
+  var DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  var EXPORT_NAME = '書き出し';
+  function appFail(code, message) { return { ok: false, error: { code: code, message: message, detail: null } }; }
+  /** 手元の「縦郎」→「書き出し」フォルダを用意し、ドライブでの場所を返す */
+  function exportFolderDriveId() {
+    var r = root();
+    var f = children(r, 'folder').filter(function (x) { return x.name === EXPORT_NAME && !x.trashed; })[0];
+    if (!f) f = r.createFolder(EXPORT_NAME);
+    var m = drive.map.get(f.id);
+    if (m && m.id) return Promise.resolve(m.id);
+    drive.pending.add(r.id); drive.pending.add(f.id);
+    return flush().then(function () { return pushPending(); }).then(function () {
+      var m2 = drive.map.get(f.id);
+      if (!m2 || !m2.id) throw new Error('「書き出し」フォルダをドライブに作れませんでした');
+      return m2.id;
+    });
+  }
+  function exportGdoc(payload) {
+    if (!drive.on) return Promise.resolve(appFail('NEED_DRIVE', 'Google ドキュメントへの書き出しは、Google ドライブとつないでいるときに使えます。はじめの画面の「Google ドライブとつなぐ」からつないでください。'));
+    if (drive.lost || !token) return Promise.resolve(appFail('NEED_DRIVE', 'ドライブとのつながりが切れています。「つなぎ直す」を押してから、もう一度書き出してください。'));
+    var TD = window.TD;
+    if (!TD || !TD.makeDocxBlob || !TD.exportScopeHtml || !TD.state || !TD.state.doc) return Promise.resolve(appFail('INVALID', '書き出す文書を開いてください。'));
+    var all = TD.exportScopeAll ? TD.exportScopeAll() : false;
+    var title = String((payload && payload.title) || TD.state.doc.title || '無題').slice(0, 100);
+    return TD.makeDocxBlob(TD.exportScopeHtml(all), TD.state.doc.page, title).then(function (r) {
+      return r.blob.arrayBuffer().then(function (buf) {
+        return exportFolderDriveId().then(function (folderId) {
+          var meta = { name: title, mimeType: 'application/vnd.google-apps.document', parents: [folderId], description: '縦郎から書き出し' };
+          var bytes = new Uint8Array(buf);
+          if (bytes.length > BIG) return sendBig('POST', UPLOAD + '/files?fields=id,webViewLink', meta, bytes, DOCX_MIME);
+          var mp = multipart(meta, bytes, DOCX_MIME);
+          return api('POST', UPLOAD + '/files?uploadType=multipart&fields=id,webViewLink', mp.body, { 'Content-Type': mp.type }).then(function (x) { return x.json(); });
+        });
+      }).then(function (f) {
+        var notes = ['Google ドキュメントは縦書きにできないため、横書きで入ります'];
+        if (r.genko) notes.push('。原稿用紙のマス目の線は入りません');
+        return { ok: true, url: f.webViewLink || 'https://docs.google.com/document/d/' + f.id + '/edit', id: f.id, notes: notes };
+      });
+    }).catch(function (e) {
+      if (e && e.authLost) { drive.lost = true; status(); return appFail('NEED_DRIVE', 'ドライブとのつながりが切れました。「つなぎ直す」を押してから、もう一度書き出してください。'); }
+      return appFail('DRIVE_ERROR', 'Google ドキュメントを作れませんでした。少し待ってからもう一度試してください。');
+    });
+  }
+  var WEB_FUNCS = { exportToGoogleDoc: exportGdoc };
+
   function call(name, args, ok, ng) {
     queue = queue.then(function () { return ready; }).then(function () {
+      if (WEB_FUNCS[name]) return WEB_FUNCS[name].apply(null, args).then(function (v) { return flush().then(function () { return v; }); });
       var fn = window.__tateroServer && window.__tateroServer[name];
       if (typeof fn !== 'function' || /_$/.test(name)) throw new Error('no such function ' + name);
       var value = fn.apply(null, JSON.parse(JSON.stringify(args)));
