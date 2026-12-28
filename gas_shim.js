@@ -429,7 +429,9 @@
       var bLocal = el('button', { class: 'tt-btn', id: 'ttLocal', type: 'button' }, 'つながずに使う（この端末だけに保存）');
       var msg = el('div', { class: 'tt-msg', id: 'ttMsg', role: 'status' });
       c.appendChild(bGo); c.appendChild(bLocal); c.appendChild(msg);
-      c.appendChild(el('p', { style: 'font-size:12px;color:#888;margin-top:14px' }, '縦郎が読み書きするのは、縦郎が作ったファイルだけです。'));
+      var note = el('p', { style: 'font-size:12px;color:#888;margin-top:14px' }, '縦郎が読み書きするのは、縦郎が作ったファイルだけです。');
+      var pv = el('a', { href: 'privacy.html', target: '_blank', rel: 'noopener', id: 'ttPrivacy', style: 'color:#2f5d8a;margin-left:6px' }, 'プライバシーポリシー');
+      note.appendChild(pv); c.appendChild(note);
       g.appendChild(c); document.body.appendChild(g);
       bGo.focus();
       bGo.onclick = function () {
@@ -575,6 +577,7 @@
         b2.onclick = function () { lsSet(LS_MODE, 'ask'); location.reload(); };
         n.appendChild(b2);
       }
+      n.appendChild(el('a', { href: 'privacy.html', target: '_blank', rel: 'noopener', id: 'ttPrivacyNote', style: 'margin-left:10px;color:inherit;font-size:12px' }, 'プライバシーポリシー'));
     }
     var bar = document.getElementById('ttBar');
     if (drive.on && drive.lost) {
