@@ -571,6 +571,17 @@ body.genko-mode #editor .td-tcy { letter-spacing: 0; }
 /* ==================== 8. ツールパレット・ナレッジ ==================== */
 #palette { width: 272px; flex: none; display: flex; flex-direction: column; background: var(--surface-2); border-left: 1px solid var(--chrome-border); overflow: hidden; }
 body.hide-palette #palette { display: none; }
+/* しまったパネルを出すつまみ（画面の端のまん中） */
+.edge-tab { display: none; position: absolute; top: 50%; transform: translateY(-50%); z-index: 25; flex-direction: column; align-items: center; gap: 2px; padding: 10px 3px 12px; border: 1px solid var(--chrome-border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 12px; letter-spacing: .12em; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); opacity: .92; }
+.edge-tab:hover, .edge-tab:focus-visible { opacity: 1; background: var(--surface-1, var(--surface-2)); color: var(--accent, var(--text)); }
+.edge-tab .mi { font-size: 18px; }
+.edge-tab-t { writing-mode: vertical-rl; text-orientation: upright; line-height: 1; }
+.edge-tab-r { right: 0; border-right: 0; border-radius: 10px 0 0 10px; }
+.edge-tab-l { left: 0; border-left: 0; border-radius: 0 10px 10px 0; }
+body.hide-palette .edge-tab-r, body.hide-outline .edge-tab-l { display: flex; }
+body.focus-mode .edge-tab, body.kb-open .edge-tab { display: none !important; }
+@media (max-width: 760px) { .edge-tab { padding: 8px 2px 10px; font-size: 11px; } .edge-tab .mi { font-size: 16px; } .edge-tab-l { display: none !important; } }
+@media print { .edge-tab { display: none !important; } }
 .palette-scroll { flex: 1; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
 .pal-sec { border-bottom: 1px solid var(--border); }
 .pal-sec > summary {
@@ -1247,7 +1258,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
 
 <title>縦郎｜縦書きワープロ</title>
 </head>
-<body class="theme-light loading" data-initial-doc="" data-app-version="2026-12-28 v22 web">
+<body class="theme-light loading" data-initial-doc="" data-app-version="2026-12-28 v23 web">
 <script>(function(){var q=new URLSearchParams(location.search);document.body.setAttribute("data-initial-doc",q.get("doc")||"");})();</script>
 <script src="gas_shim.js"></script>
 <script src="server.js"></script>
@@ -1699,6 +1710,9 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       </div>
     </section>
 
+    <!-- しまったパネルを出す、端のつまみ -->
+    <button id="outlineTab" class="edge-tab edge-tab-l" type="button" data-cmd="toggleOutline" title="アウトラインを出す" aria-label="アウトラインを出す"><span class="mi">chevron_right</span><span class="edge-tab-t">アウトライン</span></button>
+    <button id="paletteTab" class="edge-tab edge-tab-r" type="button" data-cmd="togglePalette" title="ツールパレットを出す" aria-label="ツールパレットを出す"><span class="mi">chevron_left</span><span class="edge-tab-t">パレット</span></button>
     <!-- ===== ツールパレット ===== -->
     <aside id="palette" aria-label="ツールパレット">
       <div class="panel-head">
@@ -2385,7 +2399,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
 <style id="fontFaceStyle"></style>
 
 <script>
-/* 縦郎 script_core.html 版: 2026-12-28 v22
+/* 縦郎 script_core.html 版: 2026-12-28 v23
  * エディタの土台：サーバー通信、安全なHTMLへの整形、選択範囲、元に戻す／やり直し（シートごと）、
  * 日本語入力の保護、ホイール横スクロール、用紙と組版の反映、ルーラー、カーソル位置、
  * 複数シート、自動保存とオフライン退避、作業フェーズ、編集画面の切り替え、
@@ -4550,8 +4564,16 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
   TD.cmd.viewImage = function () { TD.setView('image'); };
   TD.cmd.viewPrint = function () { TD.setView('print'); };
   TD.cmd.viewSpread = function () { TD.setView('spread'); };
-  TD.cmd.toggleOutline = function () { TD.setSetting('showOutline', !TD.state.settings.showOutline); };
-  TD.cmd.togglePalette = function () { TD.setSetting('showPalette', !TD.state.settings.showPalette); };
+  TD.cmd.toggleOutline = function () {
+    var show = !TD.state.settings.showOutline;
+    TD.setSetting('showOutline', show);
+    if (!show) TD.toast('アウトラインをしまいました。左の端の「アウトライン」か、表示メニューで出せます');
+  };
+  TD.cmd.togglePalette = function () {
+    var show = !TD.state.settings.showPalette;
+    TD.setSetting('showPalette', show);
+    if (!show) TD.toast('ツールパレットをしまいました。右の端の「パレット」か、表示メニューの「ツールパレット」で出せます');
+  };
   TD.cmd.toggleRulers = function () { TD.setSetting('showRulers', !TD.state.settings.showRulers); };
   TD.cmd.toggleMarks = function () { TD.setSetting('showMarks', !TD.state.settings.showMarks); };
   TD.cmd.togglePageGuides = function () { TD.setSetting('pageGuides', !TD.state.settings.pageGuides); };
@@ -5020,7 +5042,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
 </script>
 
 <script>
-/* 縦郎 script_typography_fonts.html 版: 2026-12-28 v22
+/* 縦郎 script_typography_fonts.html 版: 2026-12-28 v23
  * 日本語組版とフォント：カスタムフォント（4つの入れ方）、文字の飾り、ルビ（モノ・グループ・一括・初出）、
  * 縦中横、割注、傍点、後注・図表番号・相互参照・目次、罫線表、縦書き一括体裁整形、
  * 定型文、用語・人物辞書、アウトライン、挿入（画像・リンク・記号・日付）、文書スタイルの設定。
@@ -8544,7 +8566,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
 </script>
 
 <script>
-/* 縦郎 script_review_io.html 版: 2026-12-28 v22
+/* 縦郎 script_review_io.html 版: 2026-12-28 v23
  * 推敲と入出力：検索・置換（全シート）、コメント、変更履歴、文書比較、文書校正、個人情報チェック、
  * 音声入力・音読推敲、ページ割り（印刷イメージ・見開き）、印刷・PDF、EPUB・テキスト・Googleドキュメントへの書き出し。
  */
@@ -11052,6 +11074,42 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       (x >= 0x2000 && x <= 0x2bff) || (x >= 0x2e80 && x <= 0x9fff) || (x >= 0xf900 && x <= 0xfaff) ||
       (x >= 0xfe30 && x <= 0xfe4f) || (x >= 0xff00 && x <= 0xffef) || (x >= 0xd800 && x <= 0xdfff) || (x >= 0xe000 && x <= 0xf8ff);
   }
+  // 漢文用の字（Unicode の「漢文」の字：㆑ ㆒ ㆓ …）が漢字の後ろにあれば、返り点にする
+  var KANBUN_MAP = { '\u3191': 'レ', '\u3192': '一', '\u3193': '二', '\u3194': '三', '\u3195': '四', '\u3196': '上', '\u3197': '中', '\u3198': '下', '\u3199': '甲', '\u319a': '乙', '\u319b': '丙', '\u319c': '丁', '\u319d': '天', '\u319e': '地', '\u319f': '人' };
+  function kanbunChars(holder, rep) {
+    var re = /([\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3005\u3006\u3007])([\u3191-\u319f]{1,3})/g;
+    var w = document.createTreeWalker(holder, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    while (w.nextNode()) if (/[\u3190-\u319f]/.test(w.currentNode.data)) nodes.push(w.currentNode);
+    nodes.forEach(function (n) {
+      var s = n.data, last = 0, m, frag = document.createDocumentFragment();
+      re.lastIndex = 0;
+      while ((m = re.exec(s))) {
+        var k = Array.from(m[2]).map(function (c) { return KANBUN_MAP[c]; }).join('');
+        frag.append(document.createTextNode(s.slice(last, m.index + 1)));
+        var sp = document.createElement('span');
+        sp.className = 'td-kt'; sp.setAttribute('data-k', k.slice(0, 4)); sp.setAttribute('contenteditable', 'false');
+        sp.setAttribute('style', '--ktn:' + Math.max(1, Array.from(k).length));
+        frag.append(sp);
+        last = m.index + m[0].length;
+        rep.kunten = (rep.kunten || 0) + 1;
+      }
+      // 漢字の後ろでない漢文の字は、ふつうの字にする
+      frag.append(document.createTextNode(s.slice(last).replace(/[\u3191-\u319f]/g, function (c) { return KANBUN_MAP[c]; }).replace(/\u3190/g, '－')));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  TD.importKanbunChars = kanbunChars;
+  // 一太郎のファイルの段落が漢文らしいか（漢字のすぐ後ろに短いカタカナが何度も来て、ひらがながほとんどない）
+  function kanbunLike(text) {
+    var t = (text || '').replace(/\s/g, '');
+    if (t.length < 6) return false;
+    var kanji = (t.match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length;
+    var hira = (t.match(/[\u3041-\u3096]/g) || []).length;
+    var pairs = (t.match(/[\u3400-\u9fff][\u30a1-\u30fa\u30fc]{1,4}(?=[\u3400-\u9fff])/g) || []).length;
+    return kanji >= t.length * 0.35 && hira <= t.length * 0.1 && pairs >= 2;
+  }
+  TD.jtdKanbunLike = kanbunLike;
   TD.parseJtd = function (buf) {
     var rep = newReport('一太郎');
     var cfb = readCfb(buf);
@@ -11117,6 +11175,8 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
           }
         } else if (typ === 0x00 || typ === 0x01) {
           if (typ === 0x00) skip(rep, '図や枠');
+        } else {
+          rep.jtdOther = (rep.jtdOther || 0) + 1;
         }
         pos += len;
         continue;
@@ -11145,6 +11205,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     blocks.forEach(function (b) {
       if (b.type === 'p') {
         rep.paragraphs++;
+        if (kanbunLike(b.text)) rep.kanbunLike = (rep.kanbunLike || 0) + 1;
         html.push('<p>' + (b.text ? esc(b.text) : '<br>') + '</p>');
         return;
       }
@@ -11257,6 +11318,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     var eal = kid(rPr, 'eastAsianLayout'); if (eal) { var on = function (v) { return v === '1' || v === 'true' || v === 'on'; }; f.tcy = on(wattr(eal, 'vert')) || on(wattr(eal, 'combine')); } // Word の縦中横は vert、組み文字は combine
     var van = kid(rPr, 'vanish'); if (van) f.hide = onOff(van);
     var va = kid(rPr, 'vertAlign'); if (va) f.va = wattr(va, 'val') === 'baseline' ? '' : wattr(va, 'val');
+    var po = kid(rPr, 'position'); if (po) { var pv = parseInt(wattr(po, 'val'), 10); f.pos = isFinite(pv) ? pv : 0; }
     return f;
   }
 
@@ -11663,15 +11725,34 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
   // 漢文：漢字のすぐ後ろの上付き（送り仮名）・下付き（返り点）を、訓点にする（一太郎の上付き・下付きと同じ考え方）
   var KT_RE = /^[\u3041-\u3096\u30a1-\u30fa\u30fc一二三四上中下甲乙丙丁天地人レ]{1,6}$/;
   var KANJI_END = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3005\u3006]$/;
-  function isKtPart(x) { return x && x.t != null && !x.ruby && x.f && (x.f.va === 'superscript' || x.f.va === 'subscript') && KT_RE.test(x.t); }
+  var KAERI_ONLY = /^[一二三四上中下甲乙丙丁天地人レ]{1,3}$/;
+  // 上付き・下付きでなくても、本文よりかなり小さい字（0.7倍以下）や、上げ下げした字が漢字のすぐ後ろにあれば訓点の候補にする
+  function ktSide(ctx, x) {
+    if (!x || x.t == null || x.ruby || !x.f || !KT_RE.test(x.t)) return '';
+    if (x.f.va === 'superscript') return 'o';
+    if (x.f.va === 'subscript') return 'k';
+    var small = x.f.sz && ctx.bodySz && x.f.sz <= ctx.bodySz * 0.7;
+    if (!small) return '';
+    if (x.f.pos > 0) return 'o';
+    if (x.f.pos < 0) return 'k';
+    return KAERI_ONLY.test(x.t) ? 'k' : (/^[\u3041-\u3096\u30a1-\u30fa\u30fc]+$/.test(x.t) ? 'o' : '');
+  }
   function kuntenParts(ctx, parts) {
+    // 小さい字だけで判断するときは、一つの段落に二つ以上あるときだけ（ふつうの文の小さい字を訓点にしないため）
+    var weak = 0;
+    parts.forEach(function (x) { if (ktSide(ctx, x) && x.f.va !== 'superscript' && x.f.va !== 'subscript') weak++; });
+    function side(x) {
+      var sd = ktSide(ctx, x);
+      if (sd && x.f.va !== 'superscript' && x.f.va !== 'subscript' && weak < 2) return '';
+      return sd;
+    }
     var out = [], i = 0;
     while (i < parts.length) {
       var x = parts[i], prev = out[out.length - 1];
       var afterKanji = prev && ((prev.t != null && !prev.ruby && KANJI_END.test(prev.t)) || prev.ruby);
-      if (isKtPart(x) && afterKanji) {
+      if (side(x) && afterKanji) {
         var o = '', k = '';
-        while (i < parts.length && isKtPart(parts[i])) { if (parts[i].f.va === 'superscript') o += parts[i].t; else k += parts[i].t; i++; }
+        while (i < parts.length && side(parts[i])) { if (side(parts[i]) === 'o') o += parts[i].t; else k += parts[i].t; i++; }
         o = o.replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
         out.push({ kt: { o: o.slice(0, 8), k: k.slice(0, 4) } });
         ctx.rep.kunten = (ctx.rep.kunten || 0) + 1;
@@ -12027,7 +12108,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     var rep = JSON.parse(JSON.stringify(res.report));
     var holder = document.createElement('div');
     holder.append(TD.sanitizeToFragment(res.html));
-    if (!res.tatero) TD.tidyForVertical(holder, opt, rep);
+    if (!res.tatero) { kanbunChars(holder, rep); TD.tidyForVertical(holder, opt, rep); }
     return { html: holder.innerHTML, report: rep, holder: holder };
   }
   function res0() { return state.result; }
@@ -12045,7 +12126,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     add(rep.images, '画像');
     add(rep.ruby, 'ルビ');
     add(rep.tcy, '縦中横');
-    add(rep.kunten || 0, '漢文の訓点（上付き・下付き）');
+    add(rep.kunten || 0, '漢文の訓点');
     add(rep.emphasis, '傍点');
     add(rep.footnotes, '注');
     add(rep.textboxes, 'テキストボックス');
@@ -12066,6 +12147,8 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     }
     if (state.kind === 'tatero' && res0().tatero.customFonts.length) sum.append(TD.el('p', { class: 'imp-note', text: '追加したフォント「' + res0().tatero.customFonts.join('」「') + '」を使っています。フォントはファイルに入っていないので、この縦郎に同じフォントがないときは標準のフォントで出ます。' }));
     if (state.kind === 'jtd') sum.append(TD.el('p', { class: 'imp-note', text: '一太郎の形式は公開されていないため、文字と表だけを読みます。太字・文字の大きさ・図・ページの設定は入りません。きれいに移したいときは、一太郎で「名前を付けて保存」→ Word（.docx）にしてから読み込んでください。' }));
+    if (state.kind === 'jtd' && rep.kanbunLike) sum.append(TD.el('p', { class: 'import-warn', text: '漢文らしい段落が ' + rep.kanbunLike + ' あります。一太郎のファイルからは、送り仮名・返り点の小さい字（上付き・下付きなど）を見分けられないため、本文と同じ大きさの字で並び、字の位置がずれます。一太郎で「名前を付けて保存」→ Word（.docx）にしてから読み込むと、上付き・下付きの送り仮名・返り点は訓点として入る見込みです。読み込んだ後に、漢文モードで付け直すこともできます。' }));
+    if (state.kind === 'jtd' && rep.jtdOther) sum.append(TD.el('p', { class: 'imp-skip', text: '一太郎の特別な書式（ルビ・割注などの見込み）' + rep.jtdOther + 'か所は、文字だけを入れたか、入れていません。' }));
     if (state.kind === 'docx') sum.append(TD.el('p', { class: 'imp-note', text: '横書きの表は、縦書きでは行が右から左へ並びます。図形・ヘッダー・フッターは入りません。' }));
     // 見本（初めの部分）
     var pv = $('#importPreview');
