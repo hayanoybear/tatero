@@ -29,7 +29,7 @@
 // ===================================================================
 
 var APP_NAME = '縦郎';
-var APP_VERSION = '2026-12-25 v21';
+var APP_VERSION = '2026-12-28 v22';
 var SCHEMA_VERSION = 2;
 
 var ROOT_FOLDER_NAME = '文書';
@@ -2488,6 +2488,6 @@ function selfTest() {
   return log;
 }
 
-APP_VERSION = '2026-12-25 v21 web';
+APP_VERSION = '2026-12-28 v22 web';
 window.__tateroServer = {getBootstrap: getBootstrap, listDocuments: listDocuments, createDocument: createDocument, openDocument: openDocument, saveDocument: saveDocument, renameDocument: renameDocument, copyDocument: copyDocument, trashDocument: trashDocument, listVersions: listVersions, getVersion: getVersion, createSnapshot: createSnapshot, restoreVersion: restoreVersion, copyFromVersion: copyFromVersion, deleteVersion: deleteVersion, getTemplates: getTemplates, getUserSettings: getUserSettings, saveUserSettings: saveUserSettings, exportToGoogleDoc: exportToGoogleDoc, buildTextExport: buildTextExport, fetchImageAsDataUrl: fetchImageAsDataUrl, beginExportSave: beginExportSave, uploadExportChunk: uploadExportChunk, finishExportSave: finishExportSave, getRootFolderInfo: getRootFolderInfo, getUserData: getUserData, saveUserData: saveUserData, listFonts: listFonts, beginFontUpload: beginFontUpload, uploadFontChunk: uploadFontChunk, finishFontUpload: finishFontUpload, getFontChunk: getFontChunk, renameFont: renameFont, deleteFont: deleteFont, selfTest: selfTest};
 })(window.__tateroGas.DriveApp, window.__tateroGas.Utilities, window.__tateroGas.LockService, window.__tateroGas.PropertiesService, window.__tateroGas.DocumentApp, window.__tateroGas.UrlFetchApp, window.__tateroGas.HtmlService, window.__tateroGas.ScriptApp, window.__tateroGas.Logger);

@@ -1172,15 +1172,24 @@ body.box-draw #canvas { touch-action: none; }
 @media (max-width: 760px) { .box-draw-bar { top: auto; bottom: 8px; gap: 3px; padding: 4px 6px; } .bdb-hint { display: none; } }
 @media (pointer: coarse) { .bb-btn { min-width: 38px; height: 36px; } .bb-style { height: 34px; } .bdb-style, .bdb-end { padding: 6px 10px; } }
 
-/* 漢文の訓点：字の後ろに、右に送り仮名、左に返り点を小さく置く */
+/* 漢文の訓点：字のすぐ下に置き、右半分に送り仮名、左半分に返り点を小さく出す（教科書と同じ「右下・左下」）
+   箱の中は空にして、位置は字の列に合わせる（vertical-align: baseline で字の列の中央にそろう） */
 .td-kt {
-  display: inline-flex; flex-direction: column; align-items: flex-start; vertical-align: top;
+  display: inline-block; position: relative; vertical-align: baseline;
   font-size: .5em; line-height: 1; block-size: 2em; inline-size: calc(var(--ktn, 1) * 1em);
   text-indent: 0; letter-spacing: 0; font-weight: normal; font-style: normal; text-decoration: none; user-select: none;
   text-orientation: upright;
 }
-.td-kt::before { content: attr(data-o); block-size: 1em; white-space: nowrap; }
-.td-kt::after { content: attr(data-k) attr(data-l); block-size: 1em; white-space: nowrap; }
+.td-kt::before, .td-kt::after { position: absolute; top: 0; inline-size: auto; block-size: 1em; white-space: nowrap; line-height: 1; }
+.td-kt::before { content: attr(data-o); right: 0; }
+.td-kt::after { content: attr(data-k) attr(data-l); left: 0; }
+/* 傍線の番号：傍線の始めの、右の行間に小さく置く。字の列の幅は取らない */
+.td-bn { display: inline-block; position: relative; inline-size: 0; block-size: 1em; vertical-align: baseline; user-select: none; text-indent: 0; }
+.td-bn::before { content: attr(data-bn); position: absolute; top: 0; left: 100%; margin-left: .45em; font-size: .6em; line-height: 1; white-space: nowrap; text-orientation: upright; font-weight: normal; }
+#editor .td-bn { cursor: default; }
+.bn-icon { font-size: 13px; text-decoration: underline; text-underline-offset: 2px; } .bn-icon i { font-style: normal; font-size: 9px; vertical-align: super; margin-left: 1px; text-decoration: none; display: inline-block; }
+/* 問いの文の「傍線部①」の①など：小さくして、行の右に寄せる */
+.td-sn { font-size: .7em; position: relative; left: .21em; }
 #editor .td-kt { cursor: default; }
 body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 2px; }
 .kanbun-panel {
@@ -1238,7 +1247,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
 
 <title>縦郎｜縦書きワープロ</title>
 </head>
-<body class="theme-light loading" data-initial-doc="" data-app-version="2026-12-25 v21 web">
+<body class="theme-light loading" data-initial-doc="" data-app-version="2026-12-28 v22 web">
 <script>(function(){var q=new URLSearchParams(location.search);document.body.setAttribute("data-initial-doc",q.get("doc")||"");})();</script>
 <script src="gas_shim.js"></script>
 <script src="server.js"></script>
@@ -1373,6 +1382,14 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
         <button data-cmd="underline"><span class="mi">format_underlined</span>傍線<kbd>Ctrl+U</kbd></button>
         <button data-cmd="wavy"><span class="mi">waves</span>波線</button>
         <button data-cmd="strike"><span class="mi">strikethrough_s</span>取り消し線</button>
+        <hr>
+        <button data-cmd="sideNumberCircle"><span class="mi">looks_one</span>傍線と番号（①②③）</button>
+        <button data-cmd="sideNumberKana"><span class="mi">format_underlined</span>傍線と番号（アイウ）</button>
+        <button data-cmd="sideNumberAlpha"><span class="mi">format_underlined</span>傍線と番号（ＡＢＣ）</button>
+        <button data-cmd="sideNumberKanji"><span class="mi">format_underlined</span>傍線と番号（一二三）</button>
+        <button data-cmd="smallRightChar"><span class="mi">text_decrease</span>選んだ字を小さく右に寄せる（傍線部①の①）</button>
+        <button data-cmd="sideNumberRenumber"><span class="mi">format_list_numbered</span>傍線の番号をふり直す</button>
+        <button data-cmd="sideNumberRemove"><span class="mi">format_clear</span>選んだ所の傍線の番号を外す</button>
         <hr>
         <button data-cmd="tcy"><span class="mi">text_rotate_up</span>縦中横<kbd>F3</kbd></button>
         <button data-cmd="autoTcyAll"><span class="mi">auto_fix_high</span>2桁の数字をまとめて縦中横</button>
@@ -1705,6 +1722,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
               <button class="tbtn" data-cmd="underline" aria-label="傍線"><span class="mi">format_underlined</span></button>
               <button class="tbtn" data-cmd="wavy" aria-label="波線"><span class="mi">waves</span></button>
               <button class="tbtn" data-cmd="strike" aria-label="取り消し線"><span class="mi">strikethrough_s</span></button>
+              <button class="tbtn tbtn-text" data-cmd="sideNumberCircle" title="傍線と番号（①②③）" aria-label="傍線と番号"><span class="bn-icon">傍<i>①</i></span></button>
               <button class="tbtn tbtn-text" data-cmd="insertRuby" aria-label="ルビ"><ruby>漢<rt>かん</rt></ruby></button>
               <button class="tbtn tbtn-text" data-cmd="tcy" aria-label="縦中横"><span class="tcy-icon">12</span></button>
               <button class="tbtn tbtn-text" data-cmd="insertWarichu" aria-label="割注"><span class="wari-icon"><i>注</i><i>注</i></span></button>
@@ -2367,7 +2385,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
 <style id="fontFaceStyle"></style>
 
 <script>
-/* 縦郎 script_core.html 版: 2026-12-25 v21
+/* 縦郎 script_core.html 版: 2026-12-28 v22
  * エディタの土台：サーバー通信、安全なHTMLへの整形、選択範囲、元に戻す／やり直し（シートごと）、
  * 日本語入力の保護、ホイール横スクロール、用紙と組版の反映、ルーラー、カーソル位置、
  * 複数シート、自動保存とオフライン退避、作業フェーズ、編集画面の切り替え、
@@ -2592,7 +2610,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     'td-toc', 'td-notes', 'td-notes-head', 'toc-l1', 'toc-l2', 'toc-l3', 'td-mono',
     'td-b-double', 'td-b-dotted', 'td-diag', 'td-nowrap', 'td-wrapfit', 'td-fit-s1', 'td-fit-s2', 'td-fit-s3', 'td-fit-max', 'td-blank',
     'td-box', 'td-box-s', 'td-box-double', 'td-box-dotted', 'td-box-bold', 'td-box-round',
-    'td-kakomi', 'td-kakomi-double', 'td-kakomi-dotted', 'td-kakomi-bold', 'td-kakomi-round', 'td-kt'
+    'td-kakomi', 'td-kakomi-double', 'td-kakomi-dotted', 'td-kakomi-bold', 'td-kakomi-round', 'td-kt', 'td-bn', 'td-sn'
   ];
   var BLOCK_TAGS = { P: 1, H1: 1, H2: 1, H3: 1, BLOCKQUOTE: 1, UL: 1, OL: 1, LI: 1, HR: 1, FIGURE: 1, TABLE: 1, DIV: 1 };
   var TEXT_BLOCKS = { P: 1, H1: 1, H2: 1, H3: 1, BLOCKQUOTE: 1, LI: 1 };
@@ -2763,6 +2781,17 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
         out.setAttribute('contenteditable', 'false');
         var ktn = Math.max(1, Array.from(out.getAttribute('data-o') || '').length, Array.from((out.getAttribute('data-k') || '') + (out.getAttribute('data-l') || '')).length);
         out.setAttribute('style', '--ktn:' + ktn);
+        return out;
+      }
+      if (out.classList.contains('td-bn')) {
+        // 傍線の番号：中の文字は持たず、番号と種類を属性に持つ
+        out.className = 'td-bn';
+        var kind = node.getAttribute('data-kind');
+        out.setAttribute('data-kind', /^(circle|kana|alpha|kanji)$/.test(kind || '') ? kind : 'circle');
+        var bn = (node.getAttribute('data-bn') || '').replace(/[^\u2460-\u2473\u30a2-\u30f3\uff21-\uff3a\u4e00-\u4e5d\u5341\u767e0-9A-Za-z]/g, '').slice(0, 4);
+        if (bn) out.setAttribute('data-bn', bn);
+        out.setAttribute('contenteditable', 'false');
+        out.removeAttribute('style');
         return out;
       }
       if (out.classList.contains('td-warichu') || out.classList.contains('td-fn') || out.classList.contains('td-xref') || out.classList.contains('td-num')) out.setAttribute('contenteditable', 'false');
@@ -4807,6 +4836,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       if (n.nodeName === 'BR') { flush(); return; }
       if (n.matches('.td-warichu')) { line += '（' + n.textContent + '）'; return; }
       if (n.matches('.td-kt')) { line += TD.kuntenText ? TD.kuntenText(n) : ''; return; }
+      if (n.matches('.td-bn')) { line += n.getAttribute('data-bn') || ''; return; }
       if (n.nodeName === 'TR') {
         var cells = Array.prototype.map.call(n.children, function (c) { return TD.plainTextOf(c).replace(/\n/g, ' '); });
         if (line) flush();
@@ -4990,7 +5020,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
 </script>
 
 <script>
-/* 縦郎 script_typography_fonts.html 版: 2026-12-25 v21
+/* 縦郎 script_typography_fonts.html 版: 2026-12-28 v22
  * 日本語組版とフォント：カスタムフォント（4つの入れ方）、文字の飾り、ルビ（モノ・グループ・一括・初出）、
  * 縦中横、割注、傍点、後注・図表番号・相互参照・目次、罫線表、縦書き一括体裁整形、
  * 定型文、用語・人物辞書、アウトライン、挿入（画像・リンク・記号・日付）、文書スタイルの設定。
@@ -8399,6 +8429,99 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
   TD.isKanbunMode = function () { return !!kp && !kp.hidden; };
 
   // ==================================================================
+  // 3-2. 傍線と番号（国語の問題の「傍線部①」）
+  // ==================================================================
+  // 本文：選んだ所に傍線を引き、その始めの右の行間に小さい番号を置く（番号は文書の中の順に自動でふる）
+  // 問いの文：選んだ字（「傍線部①」の①など）を小さくして、行の右に寄せる
+  var BN_KINDS = {
+    circle: { label: '①②③', list: '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'.split('') },
+    kana: { label: 'アイウ', list: 'アイウエオカキクケコサシスセソタチツテトナニヌネノ'.split('') },
+    alpha: { label: 'ＡＢＣ', list: 'ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ'.split('') },
+    kanji: { label: '一二三', list: '一二三四五六七八九十'.split('') }
+  };
+  TD.BN_KINDS = BN_KINDS;
+  /** 文書の中の傍線の番号を、種類ごとに上から順にふり直す。ふり直した数を返す */
+  TD.renumberSideNumbers = function (root) {
+    var count = {}, n = 0;
+    $$('span.td-bn', root || TD.editor).forEach(function (el) {
+      var kind = BN_KINDS[el.getAttribute('data-kind')] ? el.getAttribute('data-kind') : 'circle';
+      var i = count[kind] = (count[kind] || 0) + 1;
+      var list = BN_KINDS[kind].list;
+      var v = i <= list.length ? list[i - 1] : String(i);
+      if (el.getAttribute('data-bn') !== v) { el.setAttribute('data-bn', v); n++; }
+    });
+    return n;
+  };
+  function oneBlockRange() {
+    TD.restoreSelection();
+    var r = TD.getRange();
+    if (!r || r.collapsed || !r.toString().trim()) { TD.toast('傍線を引く所を選んでください'); return null; }
+    var b1 = TD.closestTextBlock(r.startContainer), b2 = TD.closestTextBlock(r.endContainer);
+    if (!b1 || b1 !== b2) { TD.toast('傍線と番号は、1つの段落の中で選んでください'); return null; }
+    var probe = r.cloneContents();
+    if (probe.querySelector && probe.querySelector('.td-fn, .td-xref, .td-num, .td-bn, img, table')) { TD.toast('注・図表・ほかの番号を含む所には付けられません'); return null; }
+    return r;
+  }
+  /** 傍線と番号を付ける。kind：circle | kana | alpha | kanji */
+  TD.addSideNumber = function (kind) {
+    kind = BN_KINDS[kind] ? kind : 'circle';
+    var r = oneBlockRange();
+    if (!r) return null;
+    var num = null;
+    TD.change(function () {
+      var frag = r.extractContents();
+      var u = document.createElement('u');
+      u.appendChild(frag);
+      num = TD.el('span', { class: 'td-bn', contenteditable: 'false', 'data-kind': kind, 'data-bn': BN_KINDS[kind].list[0] });
+      r.insertNode(u);
+      u.parentNode.insertBefore(num, u);
+      TD.renumberSideNumbers();
+      var after = document.createRange(); after.setStartAfter(u); after.collapse(true); TD.setRange(after);
+    });
+    TD.state.lastSideKind = kind;
+    TD.toast('傍線と番号「' + num.getAttribute('data-bn') + '」を付けました。番号は文書の上から順にふります');
+    return num;
+  };
+  TD.cmd.sideNumberCircle = function () { return TD.addSideNumber('circle'); };
+  TD.cmd.sideNumberKana = function () { return TD.addSideNumber('kana'); };
+  TD.cmd.sideNumberAlpha = function () { return TD.addSideNumber('alpha'); };
+  TD.cmd.sideNumberKanji = function () { return TD.addSideNumber('kanji'); };
+  TD.cmd.sideNumberRenumber = function () {
+    var n = 0;
+    TD.change(function () { n = TD.renumberSideNumbers(); });
+    TD.toast(n ? n + 'か所の番号をふり直しました' : '番号はもう順にそろっています');
+  };
+  /** 選んだ所の傍線の番号を外す（傍線は残す） */
+  TD.cmd.sideNumberRemove = function () {
+    TD.restoreSelection();
+    var blocks = TD.selectedTextBlocks ? TD.selectedTextBlocks() : [];
+    var n = 0;
+    TD.change(function () { blocks.forEach(function (b) { $$('span.td-bn', b).forEach(function (x) { x.remove(); n++; }); }); TD.renumberSideNumbers(); });
+    TD.toast(n ? n + 'か所の番号を外しました（傍線は残しています）' : '選んだ段落に傍線の番号はありません');
+  };
+  /** 選んだ字を小さくして行の右に寄せる（もう一度押すと元に戻す） */
+  TD.cmd.smallRightChar = function () {
+    TD.restoreSelection();
+    var r = TD.getRange();
+    if (!r || r.collapsed) { TD.toast('小さくする字（「傍線部①」の①など）を選んでください'); return; }
+    var sn = r.startContainer.nodeType === 1 ? r.startContainer.closest('.td-sn') : r.startContainer.parentElement && r.startContainer.parentElement.closest('.td-sn');
+    if (sn && sn.contains(r.endContainer)) {
+      TD.change(function () { var p = sn.parentNode; while (sn.firstChild) p.insertBefore(sn.firstChild, sn); p.removeChild(sn); });
+      TD.toast('元の大きさに戻しました');
+      return;
+    }
+    if (Array.from(r.toString()).length > 6) { TD.toast('小さくして右に寄せるのは、6字までです'); return; }
+    var probe = r.cloneContents();
+    if (probe.querySelector && probe.querySelector('ruby, .td-kt, .td-fn, .td-xref, .td-num, .td-bn, img, br, table')) { TD.toast('ルビ・訓点・注を含む所には使えません'); return; }
+    TD.change(function () {
+      var span = TD.el('span', { class: 'td-sn' });
+      span.appendChild(r.extractContents());
+      r.insertNode(span);
+      var after = document.createRange(); after.setStartAfter(span); after.collapse(true); TD.setRange(after);
+    });
+  };
+
+  // ==================================================================
   // 4. つなぐ
   // ==================================================================
   TD.onInit(function () {
@@ -8421,7 +8544,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
 </script>
 
 <script>
-/* 縦郎 script_review_io.html 版: 2026-12-25 v21
+/* 縦郎 script_review_io.html 版: 2026-12-28 v22
  * 推敲と入出力：検索・置換（全シート）、コメント、変更履歴、文書比較、文書校正、個人情報チェック、
  * 音声入力・音読推敲、ページ割り（印刷イメージ・見開き）、印刷・PDF、EPUB・テキスト・Googleドキュメントへの書き出し。
  */
@@ -10261,6 +10384,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
         if (node.style.fontSize) { var fs = parseFloat(node.style.fontSize); if (/pt$/.test(node.style.fontSize)) s.fontSize = fs; }
         if (node.style.fontFamily) s.fontFamily = node.style.fontFamily.split(',')[0].replace(/["']/g, '').trim();
         if (cl.contains('td-warichu')) { runs.push(Object.assign({}, s, { text: '', warichu: node.textContent })); return; }
+        if (cl.contains('td-bn')) { if (node.getAttribute('data-bn')) runs.push(Object.assign({}, s, { text: node.getAttribute('data-bn'), u: false, underline: false })); return; }
         if (cl.contains('td-kt')) { runs.push(Object.assign({}, s, { text: '', kt: { o: node.getAttribute('data-o') || '', k: node.getAttribute('data-k') || '', l: node.getAttribute('data-l') || '' } })); return; }
       }
       if (t === 'RUBY') {
@@ -10383,7 +10507,8 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     '.td-warichu { font-size: .5em; line-height: 1.2; } .td-fn, .td-xref { font-size: .7em; }',
     '.td-box { border: 1px solid currentColor; padding: .45em .6em; margin-block: .45em; } .td-box + .td-box:not(.td-box-s) { border-block-start: 0; padding-block-start: 0; margin-block-start: 0; } .td-box-double { border-style: double; border-width: 3px; } .td-box-dotted { border-style: dotted; } .td-box-bold { border-width: 2.4px; } .td-box-round { border-radius: .7em; }',
     '.td-kakomi { border: 1px solid currentColor; padding: .06em .12em; } .td-kakomi-double { border-style: double; border-width: 3px; } .td-kakomi-dotted { border-style: dotted; } .td-kakomi-bold { border-width: 2.2px; } .td-kakomi-round { border-radius: .4em; }',
-    '.td-kt { display: inline-block; font-size: .5em; line-height: 1; vertical-align: top; } .td-kt::before { content: attr(data-o); } .td-kt::after { content: attr(data-k) attr(data-l); }',
+    '.td-bn { display: inline-block; position: relative; inline-size: 0; block-size: 1em; vertical-align: baseline; } .td-bn::before { content: attr(data-bn); position: absolute; top: 0; left: 100%; margin-left: .45em; font-size: .6em; line-height: 1; white-space: nowrap; } .td-sn { font-size: .7em; position: relative; left: .2em; } u { text-underline-position: right; }',
+    '.td-kt { display: inline-block; position: relative; vertical-align: baseline; font-size: .5em; line-height: 1; block-size: 2em; inline-size: calc(var(--ktn, 1) * 1em); } .td-kt::before, .td-kt::after { position: absolute; top: 0; block-size: 1em; white-space: nowrap; } .td-kt::before { content: attr(data-o); right: 0; } .td-kt::after { content: attr(data-k) attr(data-l); left: 0; }',
     '.td-pagebreak { page-break-before: always; break-before: page; }',
     'hr.td-hr { border: 0; border-inline-start: 1px solid #888; margin: 0 1em; }',
     'figure { margin: 1em 0; text-align: center; } figure img { max-inline-size: 100%; max-block-size: 90vh; }',
@@ -11573,7 +11698,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       flush();
       if (x.ruby) { ctx.rep.ruby++; html += wrapFmt(ctx, x.f, '<ruby>' + esc(x.ruby[0]) + '<rt>' + esc(x.ruby[1]) + '</rt></ruby>'); }
       else if (x.br) html += '<br>';
-      else if (x.kt) html += '<span class="td-kt"' + (x.kt.o ? ' data-o="' + esc(x.kt.o) + '"' : '') + (x.kt.k ? ' data-k="' + esc(x.kt.k) + '"' : '') + '></span>';
+      else if (x.kt) html += '<span class="td-kt"' + (x.kt.o ? ' data-o="' + esc(x.kt.o) + '"' : '') + (x.kt.k ? ' data-k="' + esc(x.kt.k) + '"' : '') + ' style="--ktn:' + Math.max(1, Array.from(x.kt.o || '').length, Array.from(x.kt.k || '').length) + '"></span>';
       else if (x.note != null) { ctx.rep.footnotes++; html += '<span class="td-fn" data-fn="' + esc(x.note.slice(0, 1000)) + '">＊</span>'; }
       else if (x.link) html += '<a href="' + esc(x.link) + '">' + runsHtml(ctx, x.kids) + '</a>';
     });
@@ -12555,6 +12680,8 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
         var cl = n.classList;
         if (cl.contains('td-fn')) { out += self.footnote(n, st); return; }
         if (cl.contains('td-kt')) { out += self.kunten(n, st); return; }
+        if (cl.contains('td-bn')) { var bnv = n.getAttribute('data-bn') || ''; if (bnv) out += self.textRuns(bnv, Object.assign({}, st, { sup: true, u: false })); return; }
+        if (cl.contains('td-sn')) { s.sup = true; }
         if (n.style.fontFamily) s.font = firstFamilies(n.style.fontFamily)[0] || s.font;
         if (n.style.fontSize) { var hp = sizeHalfPt(n.style.fontSize, (s.sz || self.basePt * 2) / 2); if (hp) s.sz = hp; }
         if (n.style.color) { var c = hexColor(n.style.color); if (c) s.color = c; }
