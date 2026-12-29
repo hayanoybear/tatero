@@ -1183,6 +1183,71 @@ body.box-draw #canvas { touch-action: none; }
 @media (max-width: 760px) { .box-draw-bar { top: auto; bottom: 8px; gap: 3px; padding: 4px 6px; } .bdb-hint { display: none; } }
 @media (pointer: coarse) { .bb-btn { min-width: 38px; height: 36px; } .bb-style { height: 34px; } .bdb-style, .bdb-end { padding: 6px 10px; } }
 
+/* 自由な枠（図形）v24：段落の中の空の span。位置は段落の右上から */
+.td-shape { position: absolute; display: block; box-sizing: border-box; pointer-events: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:is(p, h1, h2, h3, li, blockquote):has(> .td-shape) { position: relative; }
+#editor { z-index: 0; }
+.td-page { z-index: 0; }
+#tdMeasure .td-shape { display: none !important; }
+.td-page.td-has-shapes .td-col { overflow: visible; }
+.td-shape-probe { position: absolute; left: 0; top: 0; width: 100mm; height: 1px; visibility: hidden; pointer-events: none; }
+#canvas.shape-hover, #canvas.shape-hover #editor { cursor: move; }
+body.shape-dragging, body.shape-dragging * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+.shape-sel { position: fixed; z-index: 46; pointer-events: none; }
+.shape-sel[hidden] { display: none; }
+.ss-frame { position: absolute; inset: -2px; border: 1.5px solid var(--accent); border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.7); }
+.ss-edge { position: absolute; pointer-events: auto; cursor: move; touch-action: none; }
+.ss-edge[data-e="t"] { left: 0; right: 0; top: -7px; height: 14px; }
+.ss-edge[data-e="b"] { left: 0; right: 0; bottom: -7px; height: 14px; }
+.ss-edge[data-e="l"] { top: 0; bottom: 0; left: -7px; width: 14px; }
+.ss-edge[data-e="r"] { top: 0; bottom: 0; right: -7px; width: 14px; }
+.ss-h { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.3); pointer-events: auto; touch-action: none; }
+.ss-h[data-h="nw"] { left: 0; top: 0; cursor: nwse-resize; }
+.ss-h[data-h="n"] { left: 50%; top: 0; cursor: ns-resize; }
+.ss-h[data-h="ne"] { left: 100%; top: 0; cursor: nesw-resize; }
+.ss-h[data-h="e"] { left: 100%; top: 50%; cursor: ew-resize; }
+.ss-h[data-h="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+.ss-h[data-h="s"] { left: 50%; top: 100%; cursor: ns-resize; }
+.ss-h[data-h="sw"] { left: 0; top: 100%; cursor: nesw-resize; }
+.ss-h[data-h="w"] { left: 0; top: 50%; cursor: ew-resize; }
+.ss-move { position: absolute; left: 50%; top: 100%; margin: 12px 0 0 -14px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--accent-text); box-shadow: 0 1px 4px rgba(0,0,0,.35); pointer-events: auto; touch-action: none; cursor: move; }
+.ss-move .mi { font-size: 18px; }
+.shape-sel.coarse .ss-h { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-width: 3px; }
+.shape-sel.coarse .ss-edge[data-e="t"], .shape-sel.coarse .ss-edge[data-e="b"] { height: 24px; }
+.shape-sel.coarse .ss-edge[data-e="t"] { top: -12px; } .shape-sel.coarse .ss-edge[data-e="b"] { bottom: -12px; }
+.shape-sel.coarse .ss-edge[data-e="l"], .shape-sel.coarse .ss-edge[data-e="r"] { width: 24px; }
+.shape-sel.coarse .ss-edge[data-e="l"] { left: -12px; } .shape-sel.coarse .ss-edge[data-e="r"] { right: -12px; }
+.shape-sel.coarse .ss-move { width: 40px; height: 40px; margin: 22px 0 0 -20px; }
+.shape-sel.coarse .ss-move .mi { font-size: 22px; }
+.shape-bar {
+  position: fixed; z-index: 47; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 3px; padding: 4px 6px; border-radius: 10px;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-size: 12px; border: 1px solid var(--border); max-width: min(940px, calc(100vw - 12px));
+}
+.shape-bar[hidden] { display: none; }
+.shb-row { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+.shb-title { font-weight: 700; color: var(--accent); padding: 0 4px 0 2px; }
+.shb-btn { display: inline-flex; align-items: center; gap: 2px; justify-content: center; min-width: 30px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--text-2); padding: 0 5px; font-size: 12px; }
+.shb-btn:hover { background: var(--chrome-3); color: var(--text); }
+.shb-btn .mi { font-size: 18px; }
+.shb-btn.on { background: var(--accent-soft); color: var(--accent); }
+.shb-btn.danger { color: var(--danger); }
+.shb-sel { height: 28px; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); padding: 0 2px; }
+.shb-num { display: inline-flex; align-items: center; gap: 3px; color: var(--text-2); }
+.shb-num input { width: 4.6em; height: 26px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 12px; padding: 0 4px; }
+.shb-unit { color: var(--text-3); }
+.shape-bar:not(.docked) .shb-row { display: contents; }
+.shape-bar.docked { flex-direction: column; align-items: stretch; }
+.shape-bar.docked { left: 6px !important; right: 6px; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); top: auto !important; max-width: none; }
+.shape-bar.docked .shb-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.shape-bar.docked .shb-label { display: none; }
+@media (pointer: coarse) { .shb-btn { min-width: 40px; height: 38px; } .shb-sel, .shb-num input { height: 36px; font-size: 14px; } }
+.bdb-modes { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.bdb-mode { border: 0; background: var(--surface); color: var(--text-2); padding: 3px 9px; font-size: 12px; }
+.bdb-mode + .bdb-mode { border-left: 1px solid var(--border); }
+.bdb-mode.on { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+@media (pointer: coarse) { .bdb-mode { padding: 6px 10px; } }
+@media print { .shape-sel, .shape-bar { display: none !important; } }
+
 /* 漢文の訓点：字のすぐ下に置き、右半分に送り仮名、左半分に返り点を小さく出す（教科書と同じ「右下・左下」）
    箱の中は空にして、位置は字の列に合わせる（vertical-align: baseline で字の列の中央にそろう） */
 .td-kt {
@@ -1258,7 +1323,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
 
 <title>縦郎｜縦書きワープロ</title>
 </head>
-<body class="theme-light loading" data-initial-doc="" data-app-version="2026-12-28 v23 web">
+<body class="theme-light loading" data-initial-doc="" data-app-version="2026-12-28 v24 web">
 <script>(function(){var q=new URLSearchParams(location.search);document.body.setAttribute("data-initial-doc",q.get("doc")||"");})();</script>
 <script src="gas_shim.js"></script>
 <script src="server.js"></script>
@@ -1290,7 +1355,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
         <button data-cmd="newDoc"><span class="mi">note_add</span>新規作成<kbd>Ctrl+Alt+N</kbd></button>
         <button data-cmd="newFromTemplate"><span class="mi">library_books</span>テンプレートから作成</button>
         <button data-cmd="openDoc"><span class="mi">folder_open</span>開く<kbd>Ctrl+O</kbd></button>
-        <button data-cmd="importFile"><span class="mi">upload_file</span>Word・一太郎・縦郎のファイルを読み込む</button>
+        <button data-cmd="importFile"><span class="mi">upload_file</span>Word・一太郎・PDF・縦郎のファイルを読み込む</button>
         <hr>
         <button data-cmd="renameDoc"><span class="mi">edit</span>名前を変更</button>
         <button data-cmd="copyDoc"><span class="mi">file_copy</span>コピーを作成</button>
@@ -1439,6 +1504,8 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       <div class="menu-list" role="menu">
         <button data-cmd="drawBox" data-check="boxDraw"><span class="mi">highlight_alt</span>囲む罫線を引く（ドラッグで囲む）</button>
         <button data-cmd="boxSelected"><span class="mi">check_box_outline_blank</span>選んだ所を囲む</button>
+        <button data-cmd="drawShape"><span class="mi">crop_free</span>自由な枠を描く（あとでつまみで大きさ・位置を変える）</button>
+        <button data-cmd="boxToShape"><span class="mi">select_all</span>この囲みを自由な枠にする</button>
         <button data-cmd="boxStyle_solid"><span class="mi">crop_square</span>囲みの線：実線</button>
         <button data-cmd="boxStyle_double"><span class="mi">select_all</span>囲みの線：二重線</button>
         <button data-cmd="boxStyle_dotted"><span class="mi">border_style</span>囲みの線：点線</button>
@@ -2326,7 +2393,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       <input type="file" id="importFile">
       <span class="mi">upload_file</span>
       <span id="importDropText">押してファイルを選ぶ（パソコンでは、ここに落としてもよい）</span>
-      <small>Word（.docx）・一太郎（.jtd）・テキスト（.txt）・縦郎ファイル（.tatero）。ファイルはこの端末の中で読み、よそへは送りません。</small>
+      <small>Word（.docx）・一太郎（.jtd）・PDF（.pdf）・テキスト（.txt）・縦郎ファイル（.tatero）。ファイルはこの端末の中で読み、よそへは送りません。</small>
     </label>
     <div id="importForm" class="import-opts">
       <label class="check"><input type="checkbox" name="impTcy" checked>2桁の半角数字を縦中横にする</label>
@@ -2399,7 +2466,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
 <style id="fontFaceStyle"></style>
 
 <script>
-/* 縦郎 script_core.html 版: 2026-12-28 v23
+/* 縦郎 script_core.html 版: 2026-12-28 v24
  * エディタの土台：サーバー通信、安全なHTMLへの整形、選択範囲、元に戻す／やり直し（シートごと）、
  * 日本語入力の保護、ホイール横スクロール、用紙と組版の反映、ルーラー、カーソル位置、
  * 複数シート、自動保存とオフライン退避、作業フェーズ、編集画面の切り替え、
@@ -2624,7 +2691,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     'td-toc', 'td-notes', 'td-notes-head', 'toc-l1', 'toc-l2', 'toc-l3', 'td-mono',
     'td-b-double', 'td-b-dotted', 'td-diag', 'td-nowrap', 'td-wrapfit', 'td-fit-s1', 'td-fit-s2', 'td-fit-s3', 'td-fit-max', 'td-blank',
     'td-box', 'td-box-s', 'td-box-double', 'td-box-dotted', 'td-box-bold', 'td-box-round',
-    'td-kakomi', 'td-kakomi-double', 'td-kakomi-dotted', 'td-kakomi-bold', 'td-kakomi-round', 'td-kt', 'td-bn', 'td-sn'
+    'td-kakomi', 'td-kakomi-double', 'td-kakomi-dotted', 'td-kakomi-bold', 'td-kakomi-round', 'td-kt', 'td-bn', 'td-sn', 'td-shape'
   ];
   var BLOCK_TAGS = { P: 1, H1: 1, H2: 1, H3: 1, BLOCKQUOTE: 1, UL: 1, OL: 1, LI: 1, HR: 1, FIGURE: 1, TABLE: 1, DIV: 1 };
   var TEXT_BLOCKS = { P: 1, H1: 1, H2: 1, H3: 1, BLOCKQUOTE: 1, LI: 1 };
@@ -2681,6 +2748,53 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     });
     return out.join(';');
   }
+
+  // ---- 自由な枠（図形）の属性。単位は 0.1mm。x は段落の右の端から左へ、y は上の端から下へ ----
+  var SHAPE_KINDS = { rect: 1, round: 1, ellipse: 1 };
+  var SHAPE_LINES = { solid: 1, double: 1, dashed: 1, dotted: 1, none: 1 };
+  function shapeNum(v, lo, hi, def) { var n = parseInt(v, 10); if (!isFinite(n)) return def; return Math.max(lo, Math.min(hi, n)); }
+  function shapeHex(v, def) { v = String(v == null ? '' : v).toLowerCase().replace(/^#/, ''); return /^[0-9a-f]{6}$/.test(v) ? v : def; }
+  TD.newShapeId = function () { return 's' + Date.now().toString(36).slice(-5) + Math.floor(Math.random() * 46656).toString(36); };
+  /** 図形の属性を読む（おかしな値は直す） */
+  TD.shapeData = function (node) {
+    var g = function (a) { return node.getAttribute ? node.getAttribute('data-' + a) : node[a]; };
+    var id = String(g('id') || '');
+    var f = String(g('f') || 'none').toLowerCase();
+    return {
+      id: /^[a-z0-9]{1,24}$/.test(id) ? id : TD.newShapeId(),
+      x: shapeNum(g('x'), -3000, 30000, 0),
+      y: shapeNum(g('y'), -3000, 6000, 0),
+      w: shapeNum(g('w'), 20, 6000, 300),
+      h: shapeNum(g('h'), 20, 6000, 300),
+      z: shapeNum(g('z'), 0, 900, 1),
+      k: SHAPE_KINDS[g('k')] ? g('k') : 'rect',
+      ls: SHAPE_LINES[g('ls')] ? g('ls') : 'solid',
+      lw: shapeNum(g('lw'), 1, 50, 3),
+      lc: shapeHex(g('lc'), '111111'),
+      f: f === 'none' ? 'none' : shapeHex(f, 'none'),
+      b: String(g('b')) === '1' ? '1' : '0'
+    };
+  };
+  /** 図形の見た目（style の文字列） */
+  TD.shapeCss = function (d) {
+    var mm = function (v) { return (Math.round(v) / 10) + 'mm'; };
+    var lw = d.ls === 'double' ? Math.max(d.lw, 6) : d.lw;
+    var css = ['right:' + mm(d.x), 'top:' + mm(d.y), 'width:' + mm(d.w), 'height:' + mm(d.h),
+      'z-index:' + (d.b === '1' ? d.z - 1000 : d.z + 1),
+      d.ls === 'none' ? 'border:0' : 'border:' + mm(lw) + ' ' + d.ls + ' #' + d.lc,
+      'background-color:' + (d.f === 'none' ? 'transparent' : '#' + d.f)];
+    if (d.k === 'round') css.push('border-radius:' + mm(Math.min(40, Math.round(Math.min(d.w, d.h) / 4))));
+    if (d.k === 'ellipse') css.push('border-radius:50%');
+    return css.join(';');
+  };
+  /** 図形の属性と見た目を書く */
+  TD.writeShape = function (el, d) {
+    el.className = 'td-shape';
+    el.setAttribute('contenteditable', 'false');
+    ['id', 'x', 'y', 'w', 'h', 'z', 'k', 'ls', 'lw', 'lc', 'f', 'b'].forEach(function (a) { el.setAttribute('data-' + a, String(d[a])); });
+    el.setAttribute('style', TD.shapeCss(d));
+    return el;
+  };
 
   function isSafeHref(h) {
     var s = String(h || '').trim().replace(/[\u0000-\u0020]/g, '').toLowerCase();
@@ -2784,6 +2898,12 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       if (out.classList.contains('td-comment') && !out.getAttribute('data-comment-id')) out.classList.remove('td-comment');
       if (out.classList.contains('td-em')) { if (!/td-em-/.test(out.className)) out.classList.add('td-em-sesame'); }
       else if (/td-em-/.test(out.className)) out.classList.add('td-em');
+      if (out.classList.contains('td-shape')) {
+        // 自由な枠（図形）：中の文字は持たず、位置・大きさ・線を属性に持つ
+        var shp = document.createElement('span');
+        TD.writeShape(shp, TD.shapeData(node));
+        return shp;
+      }
       if (out.classList.contains('td-kt')) {
         // 訓点：中の文字は持たず、送り仮名・返り点・左の読みを属性に持つ
         out.className = 'td-kt';
@@ -5042,7 +5162,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
 </script>
 
 <script>
-/* 縦郎 script_typography_fonts.html 版: 2026-12-28 v23
+/* 縦郎 script_typography_fonts.html 版: 2026-12-28 v24
  * 日本語組版とフォント：カスタムフォント（4つの入れ方）、文字の飾り、ルビ（モノ・グループ・一括・初出）、
  * 縦中横、割注、傍点、後注・図表番号・相互参照・目次、罫線表、縦書き一括体裁整形、
  * 定型文、用語・人物辞書、アウトライン、挿入（画像・リンク・記号・日付）、文書スタイルの設定。
@@ -7905,12 +8025,20 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
   };
 
   // ---- ドラッグで囲む（罫線を引く） ----
-  var state = { on: false, style: 'solid', start: null, band: null, bar: null };
+  var state = { on: false, style: 'solid', start: null, band: null, bar: null, free: false };
+  try { state.free = localStorage.getItem('tatero_draw_free') === '1'; } catch (e) { /* なし */ }
   function drawBar() {
     if (state.bar) return state.bar;
     var bar = TD.el('div', { class: 'box-draw-bar', id: 'boxDrawBar', role: 'toolbar', 'aria-label': '囲む罫線' });
     bar.append(TD.el('span', { class: 'bdb-title', text: '囲む罫線' }));
-    bar.append(TD.el('span', { class: 'bdb-hint', text: 'ドラッグで囲む・クリックで1段落' }));
+    var hint = TD.el('span', { class: 'bdb-hint' });
+    var modeBtn = function (free, label, title) {
+      return TD.el('button', { class: 'bdb-mode' + (state.free === free ? ' on' : ''), 'data-free': free ? '1' : '0', title: title, text: label, onclick: function () { setFree(free); } });
+    };
+    var modes = TD.el('span', { class: 'bdb-modes', role: 'group', 'aria-label': '囲み方' });
+    modes.append(modeBtn(false, '文を囲む', '段落や字を囲む（文と一緒に動く）'), modeBtn(true, '自由な枠', '好きな所に枠を描く（あとでつまみで大きさ・位置を変えられる）'));
+    bar.append(modes, hint);
+    state.hintEl = hint;
     BOX_STYLES.forEach(function (s) {
       bar.append(TD.el('button', { class: 'bdb-style' + (s === state.style ? ' on' : ''), 'data-style': s, text: BOX_LABEL[s], onclick: function () {
         state.style = s; $$('.bdb-style', bar).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-style') === s); });
@@ -7919,8 +8047,20 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     bar.append(TD.el('button', { class: 'bdb-end', text: '終わる（Esc）', onclick: function () { setDraw(false); } }));
     $('#canvasWrap').append(bar);
     state.bar = bar;
+    syncMode();
     return bar;
   }
+  function syncMode() {
+    if (!state.bar) return;
+    $$('.bdb-mode', state.bar).forEach(function (b) { b.classList.toggle('on', (b.getAttribute('data-free') === '1') === state.free); });
+    state.hintEl.textContent = state.free ? 'ドラッグで枠を描く' : 'ドラッグで囲む・クリックで1段落';
+  }
+  function setFree(free) {
+    state.free = !!free;
+    try { localStorage.setItem('tatero_draw_free', state.free ? '1' : '0'); } catch (e) { /* なし */ }
+    syncMode();
+  }
+  TD.setDrawFree = setFree;
   function setDraw(on) {
     state.on = !!on;
     document.body.classList.toggle('box-draw', state.on);
@@ -7929,7 +8069,9 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     TD.updateChecks();
   }
   TD.isBoxDrawing = function () { return state.on; };
-  TD.cmd.drawBox = function () { if (!TD.state.doc) return; setDraw(!state.on); if (state.on) hideBoxBar(); };
+  TD.cmd.drawBox = function () { if (!TD.state.doc) return; setDraw(!state.on); if (state.on) { hideBoxBar(); if (TD.deselectShape) TD.deselectShape(); } };
+  /** 自由な枠を描く（罫線のメニューから） */
+  TD.cmd.drawShape = function () { if (!TD.state.doc) return; drawBar(); setFree(true); setDraw(true); hideBoxBar(); if (TD.deselectShape) TD.deselectShape(); };
   // 少しかすっただけのものは入れない（隣の段落の端にふれたときなど）
   function rectsHit(a, b) { return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4; }
   function caretAt(x, y) {
@@ -7995,6 +8137,17 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       state.start = null;
       if (state.band) { state.band.remove(); state.band = null; }
       if (e.type === 'pointercancel') return;
+      if (state.free) {
+        var fr = { left: Math.min(st.x, e.clientX), right: Math.max(st.x, e.clientX), top: Math.min(st.y, e.clientY), bottom: Math.max(st.y, e.clientY) };
+        var mmPx = TD.shapePxPerMm ? TD.shapePxPerMm() : 3.78;
+        if (fr.right - fr.left < mmPx * 3 || fr.bottom - fr.top < mmPx * 3) { TD.toast('ドラッグして、枠の大きさを決めてください'); return; }
+        var made = TD.createShapeAt(fr, state.style, { noSelect: true });
+        if (!made) { TD.toast('枠を置ける段落が見つかりませんでした'); return; }
+        setDraw(false);
+        TD.selectShape(made);
+        TD.toast('枠を描きました。つまみで大きさ、線をつかんで位置を変えられます');
+        return;
+      }
       var res = TD.applyDrawRect(st.x, st.y, e.clientX, e.clientY);
       if (!res) TD.toast('囲む文が見つかりませんでした。文の上をドラッグしてください');
     };
@@ -8148,6 +8301,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     BOX_STYLES.forEach(function (s) { sel.append(TD.el('option', { value: s, text: BOX_LABEL[s] })); });
     sel.onchange = function () { setStyleOn(sel.value); };
     bar.append(sel);
+    bar.append(TD.el('button', { class: 'bb-btn bb-text', 'data-act': 'free', title: '自由な枠にする（つまみで大きさ・位置を変えられる）', html: '<span class="mi">select_all</span>自由な枠に', onclick: function () { TD.run('boxToShape'); } }));
     bar.append(TD.el('button', { class: 'bb-btn bb-text', 'data-act': 'remove', title: '囲みを外す（文は残る）', text: '囲みを外す', onclick: function () { TD.run('boxRemove'); } }));
     bar.append(TD.el('button', { class: 'bb-btn bb-text danger', 'data-act': 'delete', title: '囲みと中の文を消す', text: '枠ごと消す', onclick: function () { TD.run('boxDelete'); } }));
     // 押しても本文のカーソルが動かないように
@@ -8171,6 +8325,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     var isBox = !isK && el.classList.contains('td-box');
     $$('.bb-handle, [data-act="prev"], [data-act="next"]', b).forEach(function (x) { x.hidden = isK; });
     $('[data-act="delete"]', b).hidden = !isBox;
+    $('[data-act="free"]', b).hidden = !isBox;
     $('[data-act="remove"]', b).hidden = !(isBox || isK);
     $('.bb-style', b).hidden = !(isBox || isK);
     $('.bb-style', b).value = styleOf(el, isK ? 'td-kakomi' : 'td-box');
@@ -8564,9 +8719,868 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
   };
 })();
 </script>
+<script>
+/* 縦郎 script_typography_fonts.html の続き 版: 2026-12-28 v24（自由な枠：選ぶ・つまみで大きさ・動かす・重なりの順）
+ * 自由な枠（図形）は、段落の中に中身のない span.td-shape として置く。位置は段落の右上からの距離（0.1mm）。
+ * 文を書き足すと、枠も段落と一緒に動く（Word の「文字列と一緒に移動する」と同じ）。
+ * 操作は Word・PowerPoint・Googleスライドにそろえた：
+ *   枠の線をクリック（タップ）で選ぶ／四隅と辺の中ほどのつまみで大きさ（Shift で縦横の比を保つ）
+ *   線をつかんで動かす（Shift で縦か横だけ）／矢印キーで 1mm（Shift で 5mm、Alt で 0.2mm）
+ *   Ctrl+Shift+↑ 最前面へ・Ctrl+↑ 前面へ・Ctrl+↓ 背面へ・Ctrl+Shift+↓ 最背面へ（Ctrl+] などでも）
+ *   Ctrl+D 複製・Ctrl+C／X／V・Delete で削除・Tab で次の枠・Esc で選ぶのをやめる
+ */
+(function () {
+  'use strict';
+  var TD = window.TD;
+  var $ = TD.$, $$ = TD.$$;
+  var ANCH = 'p, h1, h2, h3, li, blockquote';
+  var KIND_LABEL = { rect: '四角', round: '角丸', ellipse: '丸' };
+  var LINE_LABEL = { solid: '実線', double: '二重線', dashed: '破線', dotted: '点線', none: '線なし' };
+  var WIDTHS = [[2, '0.2mm'], [3, '0.3mm'], [5, '0.5mm'], [8, '0.8mm'], [10, '1mm'], [15, '1.5mm'], [20, '2mm'], [30, '3mm']];
+  var COLORS = [['111111', '黒'], ['c62828', '赤'], ['1565c0', '青'], ['2e7d32', '緑'], ['ef6c00', 'だいだい'], ['6a1b9a', 'むらさき'], ['757575', '灰色']];
+  var FILLS = [['none', '塗らない'], ['ffffff', '白'], ['fff8c4', 'うすい黄'], ['e3f0fd', 'うすい青'], ['fde4ec', 'うすい桃'], ['e8f5e0', 'うすい緑'], ['eeeeee', 'うすい灰色']];
+  var MIN = 30; // いちばん小さい大きさ 3mm
+
+  var sel = { id: null };
+  var clip = null;
+  var probe = null;
+  var ui = { box: null, bar: null };
+  var drag = null;
+  var justPicked = 0;
+  var lost = null;
+
+  function shapes() { return $$('span.td-shape', TD.editor); }
+  function byId(id) { if (!id) return null; var all = shapes(); for (var i = 0; i < all.length; i++) if (all[i].getAttribute('data-id') === id) return all[i]; return null; }
+  function cur() { return byId(sel.id); }
+  function data(el) { return TD.shapeData(el); }
+  function write(el, d) { return TD.writeShape(el, d); }
+  function coarse() { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); }
+  /** 画面の 1mm が何 px か（拡大・縮小も入れて） */
+  function pxPerMm() {
+    var paper = $('#paper');
+    if (!probe || !paper.contains(probe)) {
+      probe = TD.el('div', { class: 'td-shape-probe', 'aria-hidden': 'true' });
+      paper.append(probe);
+    }
+    var w = probe.getBoundingClientRect().width;
+    return w > 0 ? w / 100 : 96 / 25.4;
+  }
+  TD.shapePxPerMm = pxPerMm;
+  function layerOrder(list) {
+    // 後ろ（文字の後ろ・番号の小さいもの）から前へ
+    return list.slice().sort(function (a, b) {
+      var da = data(a), db = data(b);
+      if (da.b !== db.b) return da.b === '1' ? -1 : 1;
+      return da.z - db.z;
+    });
+  }
+
+  // ==================================================================
+  // 1. どの枠の上か（線の近く、塗った枠は中も）
+  // ==================================================================
+  function hitShape(x, y, touch) {
+    var tol = touch ? 14 : 6;
+    var list = layerOrder(shapes()).reverse();
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (x < r.left - tol || x > r.right + tol || y < r.top - tol || y > r.bottom + tol) continue;
+      var d = data(el);
+      var inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      if (d.f !== 'none' && inside) return el;
+      if (d.k === 'ellipse') {
+        var a = r.width / 2, b = r.height / 2, cx = r.left + a, cy = r.top + b;
+        var t = Math.sqrt(Math.pow((x - cx) / a, 2) + Math.pow((y - cy) / b, 2));
+        if (Math.abs(t - 1) * Math.min(a, b) <= tol) return el;
+        continue;
+      }
+      var nearEdge = x <= r.left + tol || x >= r.right - tol || y <= r.top + tol || y >= r.bottom - tol;
+      if (nearEdge) return el;
+    }
+    return null;
+  }
+  TD.hitShape = hitShape;
+
+  // ==================================================================
+  // 2. 選んだ枠のつまみと、上に出す帯
+  // ==================================================================
+  var HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+  var HANDLE_LABEL = { nw: '左上', n: '上', ne: '右上', e: '右', se: '右下', s: '下', sw: '左下', w: '左' };
+  function selBox() {
+    if (ui.box) return ui.box;
+    var box = TD.el('div', { id: 'shapeSel', class: 'shape-sel', 'aria-hidden': 'true' });
+    box.hidden = true;
+    box.append(TD.el('div', { class: 'ss-frame' }));
+    ['t', 'r', 'b', 'l'].forEach(function (e) {
+      var ed = TD.el('div', { class: 'ss-edge', 'data-e': e, title: 'つかんで動かす' });
+      ed.addEventListener('pointerdown', function (ev) { startDrag(ev, 'move'); });
+      box.append(ed);
+    });
+    HANDLES.forEach(function (h) {
+      var hd = TD.el('div', { class: 'ss-h', 'data-h': h, title: HANDLE_LABEL[h] + 'のつまみ：引いて大きさを変える（Shift で縦横の比を保つ）' });
+      hd.addEventListener('pointerdown', function (ev) { startDrag(ev, h); });
+      box.append(hd);
+    });
+    var grip = TD.el('div', { class: 'ss-move', title: 'つかんで動かす', html: '<span class="mi">open_with</span>' });
+    grip.addEventListener('pointerdown', function (ev) { startDrag(ev, 'move'); });
+    box.append(grip);
+    document.body.append(box);
+    ui.box = box;
+    return box;
+  }
+  function opt(v, label) { return TD.el('option', { value: v, text: label }); }
+  function barBtn(act, icon, title, label) {
+    var b = TD.el('button', { type: 'button', class: 'shb-btn' + (label ? ' shb-text' : ''), 'data-act': act, title: title, 'aria-label': title });
+    if (icon) b.append(TD.el('span', { class: 'mi', text: icon }));
+    if (label) b.append(TD.el('span', { class: 'shb-label', text: label }));
+    b.addEventListener('click', function () { act === 'close' ? deselect(true) : run(act); });
+    return b;
+  }
+  function shapeBar() {
+    if (ui.bar) return ui.bar;
+    var bar = TD.el('div', { id: 'shapeBar', class: 'shape-bar', role: 'toolbar', 'aria-label': '選んだ枠' });
+    bar.hidden = true;
+    var row1 = TD.el('div', { class: 'shb-row' });
+    row1.append(TD.el('span', { class: 'shb-title', text: '枠' }));
+    row1.append(barBtn('front', 'flip_to_front', '最前面へ（Ctrl+Shift+↑）', '最前面'));
+    row1.append(barBtn('forward', 'arrow_upward', '前面へ（Ctrl+↑）'));
+    row1.append(barBtn('backward', 'arrow_downward', '背面へ（Ctrl+↓）'));
+    row1.append(barBtn('back', 'flip_to_back', '最背面へ（Ctrl+Shift+↓）', '最背面'));
+    row1.append(barBtn('behind', 'layers', '文字の後ろに置く／文字の前に置く', '文字の後ろ'));
+    row1.append(barBtn('dup', 'library_add', '複製（Ctrl+D）'));
+    var del = barBtn('delete', 'delete', '削除（Delete）'); del.classList.add('danger'); row1.append(del);
+    row1.append(barBtn('close', 'close', '選ぶのをやめる（Esc）'));
+    var row2 = TD.el('div', { class: 'shb-row' });
+    var mk = function (key, label, items) {
+      var s = TD.el('select', { class: 'shb-sel', 'data-k': key, title: label, 'aria-label': label });
+      items.forEach(function (it) { s.append(opt(it[0], it[1])); });
+      s.addEventListener('change', function () { setProp(key, s.value); });
+      return s;
+    };
+    row2.append(mk('k', '形', Object.keys(KIND_LABEL).map(function (k) { return [k, KIND_LABEL[k]]; })));
+    row2.append(mk('ls', '線の種類', Object.keys(LINE_LABEL).map(function (k) { return [k, LINE_LABEL[k]]; })));
+    row2.append(mk('lw', '線の太さ', WIDTHS));
+    row2.append(mk('lc', '線の色', COLORS));
+    row2.append(mk('f', '塗り', FILLS));
+    var num = function (key, label) {
+      var wrap = TD.el('label', { class: 'shb-num' });
+      wrap.append(TD.el('span', { text: label }));
+      var inp = TD.el('input', { type: 'number', min: '3', max: '600', step: '0.5', 'data-k': key, 'aria-label': label + '（mm）', inputmode: 'decimal' });
+      inp.addEventListener('change', function () { setSize(key, parseFloat(inp.value)); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); inp.blur(); } });
+      wrap.append(inp);
+      wrap.append(TD.el('span', { class: 'shb-unit', text: 'mm' }));
+      return wrap;
+    };
+    row2.append(num('w', '幅'));
+    row2.append(num('h', '高さ'));
+    bar.append(row1, row2);
+    // 帯を押しても、本文のカーソルが動かないように（選ぶ欄・数の欄はそのまま）
+    bar.addEventListener('pointerdown', function (e) { if (!/^(SELECT|OPTION|INPUT|LABEL)$/.test(e.target.tagName) && !e.target.closest('label')) e.preventDefault(); });
+    document.body.append(bar);
+    ui.bar = bar;
+    return bar;
+  }
+  function syncBar(el) {
+    var bar = shapeBar(), d = data(el);
+    $$('select.shb-sel', bar).forEach(function (s) {
+      var k = s.getAttribute('data-k');
+      var v = String(d[k]);
+      if (k === 'lw' && !$('option[value="' + v + '"]', s)) s.append(opt(v, (d.lw / 10) + 'mm'));
+      s.value = v;
+    });
+    $$('input[data-k]', bar).forEach(function (i) { if (document.activeElement !== i) i.value = String(Math.round(d[i.getAttribute('data-k')]) / 10); });
+    var bh = $('[data-act="behind"]', bar);
+    bh.classList.toggle('on', d.b === '1');
+    $('.shb-label', bh).textContent = d.b === '1' ? '文字の前へ' : '文字の後ろへ';
+    bh.title = d.b === '1' ? 'いまは文字の後ろ。押すと文字の前に置く' : 'いまは文字の前。押すと文字の後ろに置く';
+  }
+  function place() {
+    var el = cur();
+    if (!el || !TD.editor.contains(el)) { hideUi(); return; }
+    var r = el.getBoundingClientRect();
+    var box = selBox();
+    box.hidden = false;
+    box.classList.toggle('coarse', coarse());
+    box.style.left = r.left + 'px'; box.style.top = r.top + 'px';
+    box.style.width = r.width + 'px'; box.style.height = r.height + 'px';
+    var bar = shapeBar();
+    if (!drag) syncBar(el);
+    bar.hidden = false;
+    var narrow = window.innerWidth <= 640;
+    bar.classList.toggle('docked', narrow);
+    if (narrow) { bar.style.left = ''; bar.style.top = ''; bar.style.maxWidth = ''; return; }
+    var cv = $('#canvas').getBoundingClientRect();
+    bar.style.maxWidth = Math.max(300, Math.round(cv.width - 8)) + 'px';
+    var w = bar.offsetWidth, h = bar.offsetHeight;
+    var top = r.top - h - 14;
+    if (top < cv.top + 4) top = r.bottom + (coarse() ? 52 : 40);
+    if (top + h > window.innerHeight - 4) top = Math.max(cv.top + 4, window.innerHeight - h - 4);
+    var left = Math.max(cv.left + 4, Math.min(r.right - w, cv.right - w - 4));
+    bar.style.left = Math.round(left) + 'px'; bar.style.top = Math.round(top) + 'px';
+  }
+  TD.placeShapeUi = place;
+  function hideUi() {
+    if (ui.box) ui.box.hidden = true;
+    if (ui.bar) ui.bar.hidden = true;
+    document.body.classList.remove('shape-selected');
+  }
+
+  // ==================================================================
+  // 3. 選ぶ・やめる
+  // ==================================================================
+  function select(el, opts) {
+    opts = opts || {};
+    if (!el) { deselect(false); return; }
+    sel.id = el.getAttribute('data-id');
+    justPicked = Date.now();
+    if (TD.closeContextMenu) TD.closeContextMenu();
+    if (TD.showBoxBarFor) TD.showBoxBarFor(null);
+    // 本文のカーソルを外す（キーを枠の操作に使う。スマホではキーボードも閉じる）
+    var s = window.getSelection();
+    if (s && s.rangeCount && TD.editor.contains(s.anchorNode)) s.removeAllRanges();
+    if (document.activeElement === TD.editor) TD.editor.blur();
+    document.body.classList.add('shape-selected');
+    place();
+    if (!opts.quiet && !TD.state.shapeHintShown) {
+      TD.state.shapeHintShown = true;
+      TD.toast(coarse() ? '枠を選びました。つまみで大きさ、線か ✥ をつかんで動かせます' : '枠を選びました。つまみで大きさ、線をつかんで動かせます。矢印キーでも動きます');
+    }
+  }
+  function deselect(focusEditor) {
+    var had = !!sel.id;
+    sel.id = null;
+    hideUi();
+    closeMenu();
+    if (had && focusEditor) TD.focusEditor();
+  }
+  TD.selectShape = function (el) { select(el, { quiet: true }); };
+  TD.selectedShape = function () { return cur(); };
+  TD.deselectShape = function () { deselect(false); };
+
+  // ==================================================================
+  // 4. 変える（どれも Ctrl+Z で戻せる）
+  // ==================================================================
+  function renumber(list) { layerOrder(list).forEach(function (s, i) { var d = data(s); d.z = i + 1; write(s, d); }); }
+  function setProp(key, val) {
+    var el = cur(); if (!el) return;
+    TD.change(function () {
+      var d = data(el);
+      d[key] = key === 'lw' ? parseInt(val, 10) : val;
+      if (key === 'ls' && val === 'none' && d.f === 'none') d.f = 'ffffff';
+      write(el, d);
+    });
+    place();
+  }
+  function setSize(key, mm) {
+    var el = cur(); if (!el || !isFinite(mm)) { place(); return; }
+    var v = Math.max(MIN, Math.min(6000, Math.round(mm * 10)));
+    TD.change(function () { var d = data(el); d[key] = v; write(el, d); });
+    place();
+  }
+  function nudge(dxMm, dyMm) {
+    var el = cur(); if (!el) return;
+    TD.change(function () { var d = data(el); d.x = Math.round(d.x - dxMm * 10); d.y = Math.round(d.y + dyMm * 10); write(el, d); reanchor(el); });
+    place();
+  }
+  function order(kind) {
+    var el = cur(); if (!el) return;
+    var d0 = data(el);
+    var same = layerOrder(shapes().filter(function (s) { return data(s).b === d0.b; }));
+    var i = same.indexOf(el);
+    var j = kind === 'front' ? same.length - 1 : kind === 'back' ? 0 : kind === 'forward' ? Math.min(same.length - 1, i + 1) : Math.max(0, i - 1);
+    var msg = { front: '最前面にしました', back: '最背面にしました', forward: '一つ前にしました', backward: '一つ後ろにしました' }[kind];
+    if (i === j) { TD.toast(kind === 'front' || kind === 'forward' ? 'この枠はいちばん前です' : 'この枠はいちばん後ろです'); return; }
+    TD.change(function () {
+      same.splice(i, 1); same.splice(j, 0, el);
+      same.forEach(function (s, k) { var d = data(s); d.z = k + 1; write(s, d); });
+    });
+    place();
+    TD.toast(msg + (d0.b === '1' ? '（文字の後ろの枠の中で）' : ''));
+  }
+  function toggleBehind() {
+    var el = cur(); if (!el) return;
+    var d0 = data(el);
+    TD.change(function () {
+      var d = data(el); d.b = d.b === '1' ? '0' : '1';
+      var others = shapes().filter(function (s) { return s !== el && data(s).b === d.b; }).map(function (s) { return data(s).z; });
+      d.z = (others.length ? Math.max.apply(null, others) : 0) + 1;
+      write(el, d);
+    });
+    place();
+    TD.toast(d0.b === '1' ? '文字の前に置きました' : '文字の後ろに置きました（文字の上からでも、線をクリックすれば選べます）');
+  }
+  function maxZ(b) { var zs = shapes().filter(function (s) { return data(s).b === b; }).map(function (s) { return data(s).z; }); return zs.length ? Math.max.apply(null, zs) : 0; }
+  function duplicate() {
+    var el = cur(); if (!el) return;
+    var copy = null;
+    TD.change(function () {
+      var d = data(el); d.id = TD.newShapeId(); d.x += 30; d.y += 30; d.z = maxZ(d.b) + 1;
+      copy = write(document.createElement('span'), d);
+      el.parentNode.insertBefore(copy, el.nextSibling);
+    });
+    select(copy, { quiet: true });
+    TD.toast('枠を複製しました');
+  }
+  function remove(silent) {
+    var el = cur(); if (!el) return;
+    TD.change(function () { el.remove(); });
+    deselect(false);
+    if (!silent) TD.toast('枠を消しました（Ctrl+Z で戻せます）');
+  }
+  function copyShape(cut) {
+    var el = cur(); if (!el) return;
+    clip = data(el);
+    if (cut) { remove(true); TD.toast('枠を切り取りました'); } else TD.toast('枠をコピーしました（Ctrl+V で貼り付け）');
+  }
+  function paste() {
+    if (!clip) return false;
+    var el = cur();
+    var anchor = el ? el.parentNode : blockAtCaret();
+    if (!anchor) { TD.toast('貼り付ける所の段落にカーソルを置いてください'); return true; }
+    var made = null;
+    TD.change(function () {
+      var d = Object.assign({}, clip, { id: TD.newShapeId() });
+      if (el) { d.x = data(el).x + 30; d.y = data(el).y + 30; }
+      d.z = maxZ(d.b) + 1;
+      made = write(document.createElement('span'), d);
+      anchor.insertBefore(made, anchor.firstChild);
+    });
+    clip = Object.assign({}, clip, { x: clip.x + 30, y: clip.y + 30 });
+    select(made, { quiet: true });
+    return true;
+  }
+  function blockAtCaret() {
+    var r = TD.getRange();
+    var n = r ? r.startContainer : null;
+    var b = n && (n.nodeType === 1 ? n : n.parentElement);
+    b = b && b.closest ? b.closest(ANCH) : null;
+    return b && TD.editor.contains(b) && !b.closest('.td-toc, .td-notes, table') ? b : null;
+  }
+  function next(back) {
+    var list = layerOrder(shapes());
+    if (!list.length) return;
+    var el = cur();
+    var i = el ? list.indexOf(el) : -1;
+    var j = back ? (i <= 0 ? list.length - 1 : i - 1) : (i + 1) % list.length;
+    select(list[j], { quiet: true });
+    var r = list[j].getBoundingClientRect(), cv = $('#canvas');
+    var cr = cv.getBoundingClientRect();
+    if (r.left < cr.left || r.right > cr.right) { cv.scrollLeft += (r.left + r.width / 2) - (cr.left + cr.width / 2); place(); }
+  }
+  function run(act) {
+    switch (act) {
+      case 'front': case 'back': case 'forward': case 'backward': order(act); break;
+      case 'behind': toggleBehind(); break;
+      case 'dup': duplicate(); break;
+      case 'delete': remove(); break;
+      case 'cut': copyShape(true); break;
+      case 'copy': copyShape(false); break;
+      case 'paste': paste(); break;
+    }
+  }
+  TD.shapeAction = run;
+
+  // ==================================================================
+  // 5. 段落につなぎ直す（枠を動かしたとき、近くの段落と一緒に動くように）
+  // ==================================================================
+  function anchors() {
+    return $$(ANCH, TD.editor).filter(function (b) { return !b.closest('.td-toc, .td-notes, table, figure') && !b.querySelector(ANCH); });
+  }
+  /** 枠の四角（画面の px）につなぐ段落。縦書きなので段落は左右に並ぶ。
+   *  枠と横に重なる割合がいちばん大きい段落（同じなら文書の前のほう）。重ならなければ、いちばん近い段落 */
+  function blockForRect(r) {
+    var best = null, bestScore = -1, near = null, nearD = Infinity;
+    anchors().forEach(function (b) {
+      var br = b.getBoundingClientRect();
+      if (!br.width && !br.height) return;
+      var ov = Math.min(br.right, r.right) - Math.max(br.left, r.left);
+      if (ov > 0.5) {
+        var score = ov / Math.max(1, Math.min(br.width, r.right - r.left));
+        if (score > bestScore + 0.02) { bestScore = score; best = b; }
+      }
+      var dist = r.right >= br.left && r.right <= br.right ? 0 : Math.min(Math.abs(r.right - br.left), Math.abs(r.right - br.right));
+      if (dist < nearD) { nearD = dist; near = b; }
+    });
+    return best || near;
+  }
+  function blockAtX(x) { return blockForRect({ left: x - 0.5, right: x + 0.5 }); }
+  /** 枠の見た目の位置を保ったまま、つなぐ段落を変える */
+  function moveKeep(el, parent, before) {
+    var r0 = el.getBoundingClientRect();
+    parent.insertBefore(el, before === undefined ? parent.firstChild : before);
+    fitTo(el, r0);
+  }
+  function fitTo(el, r0) {
+    var r1 = el.getBoundingClientRect();
+    var k = pxPerMm();
+    var d = data(el);
+    d.x = Math.round(d.x - (r0.right - r1.right) / k * 10);
+    d.y = Math.round(d.y + (r0.top - r1.top) / k * 10);
+    write(el, d);
+  }
+  function reanchor(el) {
+    var r = el.getBoundingClientRect();
+    var b = blockForRect(r);
+    if (b && b !== el.parentNode) moveKeep(el, b);
+  }
+
+  // ==================================================================
+  // 6. つかんで動かす・大きさを変える
+  // ==================================================================
+  function startDrag(e, mode) {
+    var el = cur();
+    if (!el || (e.button && e.button !== 0)) return;
+    e.preventDefault(); e.stopPropagation();
+    var d0 = data(el), k = pxPerMm();
+    var r0 = el.getBoundingClientRect();
+    drag = { id: e.pointerId, mode: mode, sx: e.clientX, sy: e.clientY, d0: d0, moved: false, el: el };
+    try { e.target.setPointerCapture(e.pointerId); } catch (x) { /* なし */ }
+    document.body.classList.add('shape-dragging');
+    var moveFn = function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      ev.preventDefault();
+      var dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 3) return;
+      drag.moved = true;
+      var d = Object.assign({}, d0);
+      var ux = dx / k * 10, uy = dy / k * 10;
+      if (mode === 'move') {
+        if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) uy = 0; else ux = 0; }
+        d.x = Math.round(d0.x - ux); d.y = Math.round(d0.y + uy);
+      } else {
+        var w = d0.w, h = d0.h;
+        if (/e/.test(mode)) w = d0.w + ux;
+        if (/w/.test(mode)) w = d0.w - ux;
+        if (/s/.test(mode)) h = d0.h + uy;
+        if (/^n/.test(mode)) h = d0.h - uy;
+        if (ev.shiftKey && mode.length === 2) {
+          var ratio = d0.w / d0.h;
+          if (Math.abs(w - d0.w) / d0.w > Math.abs(h - d0.h) / d0.h) h = w / ratio; else w = h * ratio;
+        }
+        w = Math.max(MIN, Math.min(6000, Math.round(w))); h = Math.max(MIN, Math.min(6000, Math.round(h)));
+        d.w = w; d.h = h;
+        if (/e/.test(mode)) d.x = Math.round(d0.x - (w - d0.w)); // 右の辺を動かすと、右の端からの距離が変わる
+        if (/^n/.test(mode)) d.y = Math.round(d0.y - (h - d0.h));
+      }
+      write(el, d);
+      drag.d = d;
+      place();
+      // 画面の端に来たら送る
+      var cv = $('#canvas'), cr = cv.getBoundingClientRect();
+      if (ev.clientX < cr.left + 24) cv.scrollLeft -= 12; else if (ev.clientX > cr.right - 24) cv.scrollLeft += 12;
+    };
+    var upFn = function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      document.removeEventListener('pointermove', moveFn, true);
+      document.removeEventListener('pointerup', upFn, true);
+      document.removeEventListener('pointercancel', upFn, true);
+      document.body.classList.remove('shape-dragging');
+      var g = drag; drag = null;
+      if (!g.moved) { place(); return; }
+      var fin = g.d;
+      write(el, g.d0); // 元に戻してから、1回の変更として入れる（Ctrl+Z で1回で戻る）
+      if (ev.type === 'pointercancel') { place(); return; }
+      TD.change(function () { write(el, fin); if (g.mode === 'move') reanchor(el); });
+      place();
+    };
+    document.addEventListener('pointermove', moveFn, true);
+    document.addEventListener('pointerup', upFn, true);
+    document.addEventListener('pointercancel', upFn, true);
+    void r0;
+  }
+
+  // ==================================================================
+  // 7. ドラッグで新しい枠を描く（囲む罫線の「自由な枠」）
+  // ==================================================================
+  var STYLE_MAP = { solid: { ls: 'solid', lw: 3, k: 'rect' }, double: { ls: 'double', lw: 8, k: 'rect' }, dotted: { ls: 'dotted', lw: 5, k: 'rect' }, bold: { ls: 'solid', lw: 8, k: 'rect' }, round: { ls: 'solid', lw: 3, k: 'round' } };
+  /** 画面の四角（px）に、自由な枠を作る */
+  TD.createShapeAt = function (rect, style, opts) {
+    opts = opts || {};
+    var anchor = blockForRect(rect);
+    if (!anchor) return null;
+    var k = pxPerMm();
+    var st = STYLE_MAP[style] || STYLE_MAP.solid;
+    var made = null;
+    TD.change(function () {
+      var d = TD.shapeData({});
+      d.w = Math.max(MIN, Math.round((rect.right - rect.left) / k * 10));
+      d.h = Math.max(MIN, Math.round((rect.bottom - rect.top) / k * 10));
+      d.ls = st.ls; d.lw = st.lw; d.k = st.k; d.z = maxZ('0') + 1;
+      made = write(document.createElement('span'), d);
+      anchor.insertBefore(made, anchor.firstChild);
+      fitTo(made, { right: rect.right, top: rect.top });
+    });
+    if (!opts.noSelect) select(made);
+    return made;
+  };
+  /** 段落の枠（囲む罫線）を、自由な枠にする */
+  TD.cmd.boxToShape = function () {
+    var g = TD.currentMoveGroup ? TD.currentMoveGroup() : null;
+    if (!g || g.kind !== 'box') { TD.toast('囲みの中にカーソルを置いてください'); return; }
+    var nodes = g.nodes;
+    var style = 'solid';
+    ['double', 'dotted', 'bold', 'round'].forEach(function (s) { if (nodes[0].classList.contains('td-box-' + s)) style = s; });
+    var made = null;
+    TD.change(function () {
+      nodes.forEach(function (n) { n.classList.remove('td-box', 'td-box-s', 'td-box-double', 'td-box-dotted', 'td-box-bold', 'td-box-round'); n.removeAttribute('data-box'); });
+      // 文の外側に 2mm のすきまをとる
+      var r = null;
+      nodes.forEach(function (n) { var b = n.getBoundingClientRect(); r = r ? { left: Math.min(r.left, b.left), right: Math.max(r.right, b.right), top: Math.min(r.top, b.top), bottom: Math.max(r.bottom, b.bottom) } : { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; });
+      var px = pxPerMm() * 2;
+      var rect = { left: r.left - px, right: r.right + px, top: r.top - px, bottom: r.bottom + px };
+      var k = pxPerMm(), st = STYLE_MAP[style];
+      var d = TD.shapeData({});
+      d.w = Math.round((rect.right - rect.left) / k * 10); d.h = Math.round((rect.bottom - rect.top) / k * 10);
+      d.ls = st.ls; d.lw = st.lw; d.k = st.k; d.z = maxZ('0') + 1;
+      made = write(document.createElement('span'), d);
+      nodes[0].insertBefore(made, nodes[0].firstChild);
+      fitTo(made, rect);
+    });
+    if (TD.showBoxBarFor) TD.showBoxBarFor(null);
+    select(made, { quiet: true });
+    TD.toast('自由な枠にしました。つまみで大きさ、線をつかんで位置を変えられます');
+  };
+
+  // ==================================================================
+  // 8. 右クリックのメニュー
+  // ==================================================================
+  function closeMenu() { var m = $('#ctxMenu'); if (m && m.classList.contains('shape-menu')) m.remove(); }
+  function openMenu(x, y) {
+    if (TD.closeContextMenu) TD.closeContextMenu();
+    var el = cur(); if (!el) return;
+    var d = data(el);
+    var menu = TD.el('div', { id: 'ctxMenu', class: 'menu-list ctx-menu shape-menu', role: 'menu', 'aria-label': '枠のメニュー' });
+    var items = [
+      ['front', 'flip_to_front', '最前面へ', 'Ctrl+Shift+↑'], ['forward', 'arrow_upward', '前面へ', 'Ctrl+↑'],
+      ['backward', 'arrow_downward', '背面へ', 'Ctrl+↓'], ['back', 'flip_to_back', '最背面へ', 'Ctrl+Shift+↓'], '-',
+      ['behind', 'layers', d.b === '1' ? '文字の前に置く' : '文字の後ろに置く'], '-',
+      ['dup', 'library_add', '複製', 'Ctrl+D'], ['cut', 'content_cut', '切り取り', 'Ctrl+X'], ['copy', 'content_copy', 'コピー', 'Ctrl+C'],
+      ['delete', 'delete', '削除', 'Delete']
+    ];
+    var buttons = [];
+    items.forEach(function (it) {
+      if (it === '-') { menu.append(document.createElement('hr')); return; }
+      var b = TD.el('button', { role: 'menuitem', type: 'button', 'data-act': it[0] }, [TD.el('span', { class: 'mi', text: it[1] }), document.createTextNode(it[2])]);
+      if (it[3]) b.append(TD.el('kbd', { text: it[3] }));
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () { closeMenu(); run(it[0]); });
+      menu.append(b); buttons.push(b);
+    });
+    document.body.append(menu);
+    menu.style.display = 'block';
+    var w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(4, Math.min(x, window.innerWidth - w - 4)) + 'px';
+    menu.style.top = Math.max(4, Math.min(y, window.innerHeight - h - 4)) + 'px';
+    buttons[0].focus({ preventScroll: true });
+    menu.addEventListener('keydown', function (e) {
+      var i = buttons.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); buttons[(i + 1) % buttons.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); buttons[(i - 1 + buttons.length) % buttons.length].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(); }
+    });
+  }
+
+  // ==================================================================
+  // 9. 書いている間に枠がなくならないように
+  // ==================================================================
+  var before = null, held = [];
+  function onBeforeInput(e) {
+    before = null; held = [];
+    var list = shapes();
+    if (!list.length) return;
+    var r0 = TD.getRange();
+    var ranged = !!(r0 && !r0.collapsed);
+    if (!ranged && /^insert(Text|CompositionText|ReplacementText)$/.test(e.inputType)) return;
+    if (ranged) {
+      // 選んだ所を消すとき：段落ごと消えるのでなければ、枠は段落の終わりへよけて残す
+      list.forEach(function (sh) {
+        if (!r0.intersectsNode(sh)) return;
+        var blk = sh.parentNode;
+        var endR = document.createRange(); endR.setStart(blk, blk.childNodes.length); endR.collapse(true);
+        if (r0.compareBoundaryPoints(Range.END_TO_END, endR) < 0) { held.push({ el: sh, rect: sh.getBoundingClientRect() }); blk.removeChild(sh); }
+      });
+      list = shapes();
+    }
+    // 段落のはじめの Backspace・終わりの Delete（段落をつなぐ）は、枠を守るためにこちらでつなぐ
+    if ((e.inputType === 'deleteContentBackward' || e.inputType === 'deleteContentForward') && mergeBlocks(e)) return;
+    // Backspace・Delete で、すぐ隣の枠が消えないように、段落の反対の端へよける
+    if (/^delete/.test(e.inputType)) {
+      var r = TD.getRange();
+      if (r && r.collapsed) {
+        var n = r.startContainer, off = r.startOffset;
+        var back = /Backward/.test(e.inputType);
+        var adj = null;
+        if (n.nodeType === 3) {
+          if (back && off === 0) adj = prevSib(n);
+          if (!back && off === n.length) adj = nextSib(n);
+        } else if (n.nodeType === 1) {
+          adj = back ? prevSib(null, n, off) : nextSib(null, n, off);
+        }
+        if (adj && adj.classList && adj.classList.contains('td-shape')) {
+          var p = adj.parentNode;
+          if (back) p.append(adj); else p.insertBefore(adj, p.firstChild);
+        }
+      }
+    }
+    var rr = TD.getRange();
+    before = list.map(function (s) {
+      var it = { el: s, parent: s.parentNode, rect: s.getBoundingClientRect(), atStart: false };
+      // 段落のはじめで Enter：文は次の段落へ移るので、枠も文と一緒に移す
+      if (e.inputType === 'insertParagraph' && rr && rr.collapsed && s.parentNode.contains(rr.startContainer)) {
+        var pre = document.createRange();
+        pre.setStart(s.parentNode, 0); pre.setEnd(rr.startContainer, rr.startOffset);
+        var frag = pre.cloneContents();
+        $$('.td-shape', frag).forEach(function (x) { x.remove(); });
+        it.atStart = !frag.textContent.replace(/[\s\u200b]/g, '') && !(frag.querySelector && frag.querySelector('img, .td-kt, ruby'));
+      }
+      return it;
+    });
+  }
+  var TEXTB = 'p, h1, h2, h3';
+  function solidIn(frag) {
+    $$('.td-shape', frag).forEach(function (x) { x.parentNode.removeChild(x); });
+    return !!(frag.textContent.replace(/[\s\u200b]/g, '') || (frag.querySelector && frag.querySelector('img, .td-kt, .td-bn, ruby')));
+  }
+  function emptyBlock(b) { return !solidIn(b.cloneNode(true)); }
+  function caretEdge(b, r, atStart) {
+    var x = document.createRange();
+    if (atStart) { x.setStart(b, 0); x.setEnd(r.startContainer, r.startOffset); }
+    else { x.setStart(r.startContainer, r.startOffset); x.setEnd(b, b.childNodes.length); }
+    return !solidIn(x.cloneContents());
+  }
+  /** a の後ろに b をつなぐ。枠はそのままの見た目の所に残す。a が空の行なら、空の行を消すだけ（b の枠は文と一緒） */
+  function mergeBlocks(e) {
+    var r = TD.getRange();
+    if (!r || !r.collapsed) return false;
+    var n = r.startContainer;
+    var blk = (n.nodeType === 1 ? n : n.parentElement).closest(TEXTB);
+    if (!blk || !TD.editor.contains(blk)) return false;
+    var back = e.inputType === 'deleteContentBackward';
+    if (!caretEdge(blk, r, back)) return false;
+    var a = back ? blk.previousElementSibling : blk, b = back ? blk : blk.nextElementSibling;
+    if (!a || !b || !a.matches(TEXTB) || !b.matches(TEXTB) || a.parentNode !== b.parentNode) return false;
+    if (!a.querySelector('.td-shape') && !b.querySelector('.td-shape')) return false;
+    e.preventDefault();
+    var keep = $$('.td-shape', a).concat($$('.td-shape', b)).map(function (sh) { return { el: sh, rect: sh.getBoundingClientRect(), fromB: b.contains(sh) }; });
+    TD.change(function () {
+      var rg = document.createRange();
+      if (emptyBlock(a)) {
+        $$('.td-shape', a).forEach(function (sh) { b.insertBefore(sh, b.firstChild); });
+        a.parentNode.removeChild(a);
+        keep.forEach(function (k) { if (!k.fromB) fitTo(k.el, k.rect); });
+        var t0 = firstText(b);
+        if (t0) rg.setStart(t0, 0); else rg.setStart(b, b.childNodes.length);
+      } else {
+        $$('br', a).forEach(function (br) { if (!br.nextSibling) br.parentNode.removeChild(br); });
+        var mark = a.lastChild;
+        var bEmpty = emptyBlock(b);
+        Array.prototype.slice.call(b.childNodes).forEach(function (c) {
+          if (c.nodeType === 1 && c.classList.contains('td-shape')) { a.insertBefore(c, a.firstChild); return; }
+          if (bEmpty && c.nodeName === 'BR') return;
+          a.append(c);
+        });
+        b.parentNode.removeChild(b);
+        keep.forEach(function (k) { fitTo(k.el, k.rect); });
+        if (mark && mark.parentNode === a) { if (mark.nodeType === 3) rg.setStart(mark, mark.length); else rg.setStartAfter(mark); }
+        else rg.setStart(a, 0);
+      }
+      rg.collapse(true);
+      TD.setRange(rg);
+    });
+    return true;
+  }
+  function firstText(el) {
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: function (t) { return t.parentElement.closest('.td-shape, rt') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+    return w.nextNode();
+  }
+  function prevSib(t, parent, off) {
+    var s = t ? t.previousSibling : (off > 0 ? parent.childNodes[off - 1] : null);
+    while (s && s.nodeType === 3 && !s.nodeValue) s = s.previousSibling;
+    return s;
+  }
+  function nextSib(t, parent, off) {
+    var s = t ? t.nextSibling : parent.childNodes[off] || null;
+    while (s && s.nodeType === 3 && !s.nodeValue) s = s.nextSibling;
+    return s;
+  }
+  function onInput() {
+    if (held.length) {
+      // よけておいた枠を、カーソルのある段落に戻す（見た目の所はそのまま）
+      var rc = TD.getRange();
+      var nb = rc ? (rc.startContainer.nodeType === 1 ? rc.startContainer : rc.startContainer.parentElement) : null;
+      var tb = nb && nb.closest ? nb.closest(ANCH) : null;
+      held.forEach(function (h) {
+        var b = tb && TD.editor.contains(tb) ? tb : blockForRect(h.rect);
+        if (!b) return;
+        b.insertBefore(h.el, b.firstChild);
+        fitTo(h.el, h.rect);
+      });
+      held = [];
+    }
+    if (!before) return;
+    var list = before; before = null;
+    // 段落をつないだときに、ブラウザが字を囲む span に段落の位置の指定を写すことがあるので、外す
+    $$('span[style*="position"]', TD.editor).forEach(function (sp) {
+      if (sp.classList.contains('td-shape')) return;
+      ['position', 'top', 'right', 'bottom', 'left', 'inset', 'z-index'].forEach(function (k) { sp.style.removeProperty(k); });
+      if (!sp.getAttribute('style')) sp.removeAttribute('style');
+      if (!sp.attributes.length) { var par = sp.parentNode; while (sp.firstChild) par.insertBefore(sp.firstChild, sp); par.removeChild(sp); }
+    });
+    list.forEach(function (it) {
+      if (!TD.editor.contains(it.el)) return;
+      var p = it.el.parentNode;
+      if (it.atStart) {
+        // 文の入った段落を探す（Enter のあと、枠が空の段落に残ったとき）
+        var host = p === it.parent ? it.parent : p;
+        var nx = host.nextElementSibling;
+        var emptyHere = !host.textContent.replace(/[\s\u200b]/g, '') && !host.querySelector('img, .td-kt, ruby');
+        if (emptyHere && nx && nx.matches && nx.matches(ANCH)) { nx.insertBefore(it.el, nx.firstChild); return; }
+      }
+      // 段落がつながった・分かれたときは、見た目の位置を保つ
+      if (p !== it.parent) {
+        if (!p.matches || !p.matches(ANCH)) { var b = p.closest ? p.closest(ANCH) : null; if (b) b.insertBefore(it.el, b.firstChild); }
+        fitTo(it.el, it.rect);
+      }
+    });
+  }
+  /** 読み込んだあと：枠を段落の直下に置き、同じ番号の枠があれば番号を変える */
+  function tidy() {
+    var seen = {};
+    shapes().forEach(function (s) {
+      var id = s.getAttribute('data-id');
+      if (!id || seen[id]) { var d = data(s); d.id = TD.newShapeId(); write(s, d); }
+      seen[s.getAttribute('data-id')] = true;
+      if (s.getAttribute('contenteditable') !== 'false') s.setAttribute('contenteditable', 'false');
+      var p = s.parentNode;
+      if (!p.matches || !p.matches(ANCH)) {
+        var b = p.closest ? p.closest(ANCH) : null;
+        if (!b) { b = blockAtX(s.getBoundingClientRect().right); }
+        if (b && b !== p) b.insertBefore(s, b.firstChild);
+      }
+    });
+  }
+  TD.tidyShapes = tidy;
+
+  // ==================================================================
+  // 10. つなぐ
+  // ==================================================================
+  function onKey(e) {
+    if (!sel.id) return;
+    var t = e.target;
+    if (t && t.closest && (t.closest('#shapeBar input, #shapeBar select, .modal, dialog, #ctxMenu') || (t !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+    if (TD.editor.contains(document.activeElement) && document.activeElement !== document.body) return;
+    var el = cur();
+    if (!el) { deselect(false); return; }
+    var ctrl = e.ctrlKey || e.metaKey;
+    var k = e.key;
+    var handled = true;
+    if (/^Arrow/.test(k) && ctrl) {
+      if (k === 'ArrowUp') order(e.shiftKey ? 'front' : 'forward');
+      else if (k === 'ArrowDown') order(e.shiftKey ? 'back' : 'backward');
+      else handled = false;
+    } else if (/^Arrow/.test(k)) {
+      var step = e.shiftKey ? 5 : e.altKey ? 0.2 : 1;
+      nudge(k === 'ArrowLeft' ? -step : k === 'ArrowRight' ? step : 0, k === 'ArrowUp' ? -step : k === 'ArrowDown' ? step : 0);
+    } else if (ctrl && (k === ']' || k === '}')) order(e.shiftKey ? 'front' : 'forward');
+    else if (ctrl && (k === '[' || k === '{')) order(e.shiftKey ? 'back' : 'backward');
+    else if (k === 'Delete' || k === 'Backspace') remove();
+    else if (ctrl && (k === 'd' || k === 'D')) duplicate();
+    else if (ctrl && (k === 'c' || k === 'C')) copyShape(false);
+    else if (ctrl && (k === 'x' || k === 'X')) copyShape(true);
+    else if (ctrl && (k === 'v' || k === 'V')) paste();
+    else if (k === 'Escape') deselect(true);
+    else if (k === 'Tab') next(e.shiftKey);
+    else if (k === 'Enter' || k === 'F2') { /* なし */ }
+    else if (!ctrl && k.length === 1) { handled = true; }
+    else handled = false;
+    if (handled) { e.preventDefault(); e.stopPropagation(); }
+  }
+  function setup() {
+    var canvas = $('#canvas');
+    canvas.addEventListener('pointerdown', function (e) {
+      if (TD.isBoxDrawing && TD.isBoxDrawing()) return;
+      if (e.target.closest('#shapeSel, #shapeBar, #ctxMenu')) return;
+      if (!e.target.closest('#paper')) { if (sel.id && e.button === 0) deselect(false); return; }
+      var hit = hitShape(e.clientX, e.clientY, e.pointerType === 'touch' || e.pointerType === 'pen');
+      if (!hit) { if (sel.id) deselect(false); return; }
+      if (e.button === 2) { select(hit, { quiet: true }); return; }
+      if (e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      select(hit);
+      // マウスは、そのまま引けば動かせる（指は、選んでから線か ✥ をつかむ）
+      if (e.pointerType === 'mouse') startDrag(e, 'move');
+    }, true);
+    // 指で選んだときに、本文のカーソルが置かれないように
+    canvas.addEventListener('click', function (e) { if (Date.now() - justPicked < 450 && e.target.closest('#paper') && !e.target.closest('#shapeSel')) { e.preventDefault(); e.stopPropagation(); } }, true);
+    canvas.addEventListener('mousedown', function (e) { if (Date.now() - justPicked < 450 && e.target.closest('#paper')) e.preventDefault(); }, true);
+    // 線の上で矢印の形にする
+    var hoverRaf = 0;
+    canvas.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || e.buttons || drag) return;
+      if (hoverRaf) return;
+      var x = e.clientX, y = e.clientY, tg = e.target;
+      hoverRaf = requestAnimationFrame(function () {
+        hoverRaf = 0;
+        var on = !(TD.isBoxDrawing && TD.isBoxDrawing()) && tg.closest && tg.closest('#paper') && !!hitShape(x, y, false);
+        canvas.classList.toggle('shape-hover', on);
+      });
+    }, { passive: true });
+    document.addEventListener('contextmenu', function (e) {
+      if (e.target.closest && e.target.closest('#shapeSel') && cur()) { e.preventDefault(); e.stopPropagation(); openMenu(e.clientX, e.clientY); return; }
+      if (e.target.closest && e.target.closest('#shapeBar')) { e.preventDefault(); return; }
+      if (!e.target.closest || !e.target.closest('#paper')) return;
+      if (TD.isBoxDrawing && TD.isBoxDrawing()) return;
+      var hit = hitShape(e.clientX, e.clientY, false);
+      if (!hit) return;
+      e.preventDefault(); e.stopPropagation();
+      select(hit, { quiet: true });
+      openMenu(e.clientX, e.clientY);
+    }, true);
+    window.addEventListener('keydown', onKey, true);
+    TD.editor.addEventListener('beforeinput', onBeforeInput, true);
+    TD.editor.addEventListener('input', onInput);
+    TD.editor.addEventListener('focus', function () { if (sel.id && !drag) { lost = { id: sel.id, t: Date.now() }; deselect(false); } });
+    canvas.addEventListener('scroll', function () { if (sel.id) place(); }, { passive: true });
+    window.addEventListener('resize', function () { if (sel.id) place(); });
+    TD.hooks.afterChange.push(function (info) {
+      if (info && info.fromUndo) {
+        tidy();
+        // 枠を選んだまま Ctrl+Z を押したときは、戻したあとも同じ枠を選んでおく
+        if (lost && Date.now() - lost.t < 400 && byId(lost.id)) { var keep = byId(lost.id); lost = null; select(keep, { quiet: true }); return; }
+      }
+      if (sel.id) { if (cur()) place(); else deselect(false); }
+    });
+    TD.hooks.afterLoad.push(function () { deselect(false); tidy(); });
+    TD.hooks.sheetChange.push(function () { deselect(false); tidy(); });
+    TD.hooks.selection.push(function () { if (sel.id && document.activeElement === TD.editor) deselect(false); });
+  }
+  TD.onInit(setup);
+  // 罫線のメニューの「囲みの線」は、枠を選んでいるときは、その枠に使う
+  TD.onInit(function () {
+    Object.keys(STYLE_MAP).forEach(function (st) {
+      var orig = TD.cmd['boxStyle_' + st];
+      TD.cmd['boxStyle_' + st] = function () {
+        var el = cur();
+        if (!el) return orig ? orig.apply(this, arguments) : undefined;
+        var m = STYLE_MAP[st];
+        TD.change(function () { var d = data(el); d.ls = m.ls; d.lw = m.lw; if (st === 'round') d.k = 'round'; else if (d.k === 'round') d.k = 'rect'; write(el, d); });
+        place();
+      };
+    });
+  });
+  // Esc を先に枠で使う
+  var prevEsc = TD.onEscape;
+  TD.onEscape = function () {
+    if (sel.id) { deselect(true); return true; }
+    return prevEsc ? prevEsc() : false;
+  };
+})();
+</script>
 
 <script>
-/* 縦郎 script_review_io.html 版: 2026-12-28 v23
+/* 縦郎 script_review_io.html 版: 2026-12-28 v24
  * 推敲と入出力：検索・置換（全シート）、コメント、変更履歴、文書比較、文書校正、個人情報チェック、
  * 音声入力・音読推敲、ページ割り（印刷イメージ・見開き）、印刷・PDF、EPUB・テキスト・Googleドキュメントへの書き出し。
  */
@@ -10154,6 +11168,8 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       holder.append(TD.sanitizeToFragment(html));
       $$('[contenteditable]', holder).forEach(function (e) { e.removeAttribute('contenteditable'); });
       $$('span.td-comment', holder).forEach(function (s) { var p = s.parentNode; while (s.firstChild) p.insertBefore(s.firstChild, s); p.removeChild(s); });
+      // 自由な枠は段落のはじめに置く（段落がページで分かれても、はじめのページに残るように）
+      $$('span.td-shape', holder).forEach(function (s) { var p = s.parentNode; if (p && p.firstChild !== s) p.insertBefore(s, p.firstChild); });
       var queue = Array.prototype.slice.call(holder.children);
       var guard = 0;
       while (queue.length && guard++ < 100000) {
@@ -10240,7 +11256,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       if (page.header.show && page.header.text) p.el.append(TD.el('div', { class: 'td-page-header' + (pn.show && /^top/.test(pn.position) ? ' with-num-top' : ''), text: page.header.text }));
       if (page.footer.show && page.footer.text) p.el.append(TD.el('div', { class: 'td-page-footer' + (pn.show && /^bottom/.test(pn.position) ? ' with-num-bottom' : ''), text: page.footer.text }));
     });
-    var els = pages.map(function (p) { p.el.remove(); return p.el; });
+    var els = pages.map(function (p) { p.el.remove(); if (p.el.querySelector('.td-shape')) p.el.classList.add('td-has-shapes'); return p.el; });
     host.innerHTML = '';
     TD.state.pageCount = total;
     return els;
@@ -10406,6 +11422,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
         if (node.style.fontSize) { var fs = parseFloat(node.style.fontSize); if (/pt$/.test(node.style.fontSize)) s.fontSize = fs; }
         if (node.style.fontFamily) s.fontFamily = node.style.fontFamily.split(',')[0].replace(/["']/g, '').trim();
         if (cl.contains('td-warichu')) { runs.push(Object.assign({}, s, { text: '', warichu: node.textContent })); return; }
+        if (cl.contains('td-shape')) return;
         if (cl.contains('td-bn')) { if (node.getAttribute('data-bn')) runs.push(Object.assign({}, s, { text: node.getAttribute('data-bn'), u: false, underline: false })); return; }
         if (cl.contains('td-kt')) { runs.push(Object.assign({}, s, { text: '', kt: { o: node.getAttribute('data-o') || '', k: node.getAttribute('data-k') || '', l: node.getAttribute('data-l') || '' } })); return; }
       }
@@ -10799,6 +11816,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       holder.append(TD.sanitizeToFragment(sh.html));
       $$('[contenteditable]', holder).forEach(function (e) { e.removeAttribute('contenteditable'); });
       $$('span.td-comment', holder).forEach(function (s) { var p = s.parentNode; while (s.firstChild) p.insertBefore(s.firstChild, s); p.removeChild(s); });
+      $$('span.td-shape', holder).forEach(function (e) { e.remove(); });
       $$('[data-comment-id], [data-fn], [data-ref], [data-id], [data-kind], [data-style]', holder).forEach(function (e) { ['data-comment-id', 'data-ref', 'data-id', 'data-kind', 'data-style'].forEach(function (a) { e.removeAttribute(a); }); if (e.hasAttribute('data-fn')) { e.setAttribute('title', e.getAttribute('data-fn')); e.removeAttribute('data-fn'); } });
       $$('img', holder).forEach(function (img) {
         var m = /^data:image\/(png|jpeg|gif|webp);base64,(.+)$/.exec(img.getAttribute('src') || '');
@@ -12006,6 +13024,237 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
   };
 
   // ==================================================================
+  // 6-2. PDF：字の大きさと位置から、本文・送り仮名・返り点・ルビを見分ける
+  // ==================================================================
+  // 一太郎・Word などで「PDF に保存」したものは、一字ずつ大きさと位置が残る。
+  // 縦書きでは、本文の字の列から右にずれた小さい字を送り仮名（字の横に重なっていればルビ）、左にずれた小さい字を返り点にする。
+  var PDFJS_VER = '3.11.174';
+  var PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/';
+  var pdfjsPromise = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfjsPromise) return pdfjsPromise;
+    pdfjsPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = PDFJS_BASE + 'pdf.min.js';
+      s.onload = function () {
+        if (!window.pdfjsLib) { reject(new Error('PDFを読む部品を読み込めませんでした')); return; }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+        resolve(window.pdfjsLib);
+      };
+      s.onerror = function () { pdfjsPromise = null; reject(new Error('PDFを読む部品を読み込めませんでした。インターネットにつながっているか確かめてください')); };
+      document.head.appendChild(s);
+    });
+    return pdfjsPromise;
+  }
+  TD.loadPdfJs = loadPdfJs;
+  TD.pdfItemChars = function (item, style, out) { pdfItemChars(item, style, out); };
+  var KAERI_CH = /^[一二三四上中下甲乙丙丁天地人レ]+$/;
+  var KANA_CH = /^[\u3041-\u3096\u30a1-\u30fa\u30fc\u309d\u309e\u30fd\u30fe]+$/;
+  /** pdf.js の文字の一つ一つを、{c, x, y（字の中心）, s（大きさ）} にする */
+  function pdfItemChars(item, style, out) {
+    var str = item.str || '';
+    if (!str) return;
+    var t = item.transform;
+    var size = Math.sqrt(Math.abs(t[0] * t[3] - t[1] * t[2])) || Math.abs(t[3]) || 1;
+    var chars = Array.from(str);
+    if (style && style.vertical) {
+      // 縦書きの字体：原点は字の上のまん中。字は下へ並ぶ
+      var adv = (item.height || size * chars.length) / chars.length;
+      chars.forEach(function (c, i) { out.push({ c: c, x: t[4], y: t[5] - (i + 0.5) * adv, s: size }); });
+    } else {
+      // 横書きの字体：原点は字の左下（ベースライン）。2字以上のときは横に並ぶ
+      var asc = style && style.ascent ? style.ascent : 0.88, desc = style && style.descent ? style.descent : -0.12;
+      var cy = t[5] + (asc + desc) / 2 * size;
+      var advX = chars.length > 1 ? (item.width || size * chars.length) / chars.length : size;
+      chars.forEach(function (c, i) { out.push({ c: c, x: t[4] + i * advX + Math.min(advX, size) / 2, y: cy, s: size }); });
+    }
+  }
+  function modeSize(chars) {
+    var m = {};
+    // 字の数に面積をかけて数える（漢文は小さい送り仮名の数が本文の字より多いことがあるため）
+    chars.forEach(function (ch) { var k = Math.round(ch.s * 2) / 2; m[k] = (m[k] || 0) + k * k; });
+    var best = 0, n = -1;
+    Object.keys(m).forEach(function (k) { if (m[k] > n) { n = m[k]; best = +k; } });
+    return best || 10;
+  }
+  function median(a) { if (!a.length) return 0; var b = a.slice().sort(function (p, q) { return p - q; }); return b[Math.floor(b.length / 2)]; }
+  /**
+   * 1ページの字を、行（縦書きの列）と段落にする。
+   * 返すもの：{ lines: [{ toks:[{c, o, k, l, r}], top, bottom }], body, vertical, stray }
+   */
+  TD.pdfLayoutPage = function (chars, view, bodySize) {
+    chars = chars.filter(function (ch) { return ch.c && !/^\s$/.test(ch.c) && ch.c !== '\u0000'; }).concat(chars.filter(function (ch) { return ch.c === '\u0000'; }).map(function (ch) { return { c: '〓', x: ch.x, y: ch.y, s: ch.s }; }));
+    if (!chars.length) return { lines: [], body: 0, vertical: true, stray: 0 };
+    var B = bodySize || modeSize(chars);
+    var body = chars.filter(function (ch) { return ch.s >= B * 0.78; });
+    var small = chars.filter(function (ch) { return ch.s < B * 0.78; });
+    // 縦書きか：本文の字が、同じ x で縦に並んでいるか
+    var sameCol = 0, sameRow = 0;
+    var byY = body.slice().sort(function (a, b) { return b.y - a.y; });
+    for (var i = 1; i < byY.length; i++) { if (Math.abs(byY[i].x - byY[i - 1].x) < B * 0.3) sameCol++; }
+    var byX = body.slice().sort(function (a, b) { return a.x - b.x; });
+    for (var j = 1; j < byX.length; j++) { if (Math.abs(byX[j].y - byX[j - 1].y) < B * 0.3) sameRow++; }
+    var vertical = sameCol >= sameRow;
+    if (!vertical) { var hz = horizontalLayout(chars, B); hz.view = view; return hz; }
+    // 列に分ける（右の列から）
+    var cols = [];
+    body.slice().sort(function (a, b) { return b.x - a.x; }).forEach(function (ch) {
+      var c = cols.length ? cols[cols.length - 1] : null;
+      if (c && Math.abs(c.x - ch.x) < B * 0.45) { c.list.push(ch); c.x = c.list.reduce(function (s, q) { return s + q.x; }, 0) / c.list.length; }
+      else cols.push({ x: ch.x, list: [ch] });
+    });
+    cols.forEach(function (c) { c.list.sort(function (a, b) { return b.y - a.y; }); c.toks = c.list.map(function (ch) { return { c: ch.c, o: '', k: '', l: '', r: '', ch: ch }; }); c.runs = { o: [], k: [] }; });
+    // 小さい字：近い列の右か左に振り分ける
+    var stray = 0, strayChars = [];
+    small.forEach(function (ch) {
+      var best = null, bd = Infinity;
+      cols.forEach(function (c) { var d = Math.abs(ch.x - c.x); if (d < bd) { bd = d; best = c; } });
+      if (!best || bd > B * 1.0) { stray++; strayChars.push(ch); return; }
+      var dx = ch.x - best.x, side;
+      if (dx > B * 0.06) side = 'o';
+      else if (dx < -B * 0.06) side = 'k';
+      else side = KAERI_CH.test(ch.c) ? 'k' : 'o';
+      best.runs[side].push(ch);
+    });
+    cols.forEach(function (c) {
+      ['o', 'k'].forEach(function (side) {
+        var list = c.runs[side].sort(function (a, b) { return b.y - a.y; });
+        var runs = [];
+        list.forEach(function (ch) {
+          var r = runs[runs.length - 1];
+          if (r) { var last = r[r.length - 1]; if (last.y - ch.y <= Math.max(last.s, ch.s) * 1.35) { r.push(ch); return; } }
+          runs.push([ch]);
+        });
+        runs.forEach(function (r) {
+          var first = r[0], lastc = r[r.length - 1];
+          var text = r.map(function (x) { return x.c; }).join('');
+          // ルビ：小さい字のまとまりのまん中が、本文の字の横にある
+          if (side === 'o' && KANA_CH.test(text)) {
+            var mid = (first.y + first.s / 2 + lastc.y - lastc.s / 2) / 2, base = null;
+            c.toks.forEach(function (tk) { if (Math.abs(tk.ch.y - mid) <= tk.ch.s * 0.45 && (!base || Math.abs(tk.ch.y - mid) < Math.abs(base.ch.y - mid))) base = tk; });
+            if (base && !base.r) { base.r = text; return; }
+          }
+          // 字の中心が、小さい字の初めより上（か、ほぼ同じ高さ）にある、いちばん近い本文の字
+          var anchor = null;
+          for (var q = 0; q < c.toks.length; q++) { var b = c.toks[q].ch; if (b.y >= first.y - B * 0.3) anchor = c.toks[q]; else break; }
+          if (!anchor) { c.lead = c.lead || { o: '', k: '' }; c.lead[side] += text; return; }  // 列の初めの小さい字：前の行の最後の字の訓点
+          if (side === 'o') {
+            if (KANA_CH.test(text) || !KAERI_CH.test(text)) anchor.o += text;               // 送り仮名
+            else anchor.k += text;
+          } else {
+            if (KAERI_CH.test(text)) anchor.k += text;                                       // 返り点
+            else if (KANA_CH.test(text)) anchor.l += text;                                   // 左の読み（再読文字など）
+            else anchor.k += text.replace(/[^一二三四上中下甲乙丙丁天地人レ]/g, '');
+          }
+        });
+      });
+    });
+    var lines = cols.map(function (c) {
+      var top = c.list[0].y + c.list[0].s / 2, last = c.list[c.list.length - 1], bottom = last.y - last.s / 2;
+      // 行の終わりは、その列の小さい字（行の最後の送り仮名など）も入れて測る
+      c.runs.o.concat(c.runs.k).forEach(function (q) { bottom = Math.min(bottom, q.y - q.s / 2); top = Math.max(top, q.y + q.s / 2); });
+      return { toks: c.toks, top: top, bottom: bottom, x: c.x, lead: c.lead || null };
+    });
+    return { lines: lines, body: B, vertical: true, stray: stray, view: view };
+  };
+  function horizontalLayout(chars, B) {
+    // 横書きのページ：行ごとに左から並べる（訓点は見ない）
+    var rows = [];
+    chars.slice().sort(function (a, b) { return b.y - a.y; }).forEach(function (ch) {
+      var r = rows[rows.length - 1];
+      if (r && Math.abs(r.y - ch.y) < B * 0.5) r.list.push(ch); else rows.push({ y: ch.y, list: [ch] });
+    });
+    var lines = rows.map(function (r) {
+      r.list.sort(function (a, b) { return a.x - b.x; });
+      return { toks: r.list.map(function (ch) { return { c: ch.c, o: '', k: '', l: '', r: '' }; }), top: r.list[0].x - r.list[0].s / 2, bottom: r.list[r.list.length - 1].x + r.list[r.list.length - 1].s / 2, x: r.y };
+    });
+    return { lines: lines, body: B, vertical: false, stray: 0, horizontal: true };
+  }
+  /** ページを並べて段落にする：字下げした行と、前の行が短く終わった行で段落を分ける */
+  TD.pdfLinesToParagraphs = function (pages) {
+    var paras = [], cur = null;
+    pages.forEach(function (pg) {
+      if (!pg.lines.length) return;
+      var B = pg.body;
+      var tops = pg.lines.map(function (l) { return l.top; }), bottoms = pg.lines.map(function (l) { return l.bottom; });
+      var topLine = pg.vertical ? Math.max.apply(null, tops) : Math.min.apply(null, tops);
+      var botLine = pg.vertical ? Math.min.apply(null, bottoms) : Math.max.apply(null, bottoms);
+      var gaps = [];
+      for (var i = 1; i < pg.lines.length; i++) gaps.push(Math.abs(pg.lines[i - 1].x - pg.lines[i].x));
+      var gapMed = median(gaps) || B * 2;
+      var prevShort = true;
+      // 行が下まで届いているか：いちばん下まで届いた行でも、ページの下から 20% より上で終わっていれば、その行は短い
+      var v = pg.view || null;
+      var reach = !v ? true : (pg.vertical ? (botLine - v[1]) <= (v[3] - v[1]) * 0.25 : (v[2] - botLine) <= (v[2] - v[0]) * 0.25);
+      pg.lines.forEach(function (ln, idx) {
+        var indent = ln.lead ? 0 : Math.round((pg.vertical ? topLine - ln.top : ln.top - topLine) / B);  // 前の行の訓点が頭に来た行は、字下げではない
+        var bigGap = idx > 0 && Math.abs(pg.lines[idx - 1].x - ln.x) > gapMed * 1.6;
+        var newPara = !cur || prevShort || indent >= 1 || bigGap;
+        if (ln.lead && cur && cur.length) { var lt = cur[cur.length - 1]; lt.o += ln.lead.o; lt.k += ln.lead.k; }
+        if (newPara) { cur = []; paras.push(cur); for (var n = 0; n < Math.min(indent, 10); n++) cur.push({ c: '　', o: '', k: '', l: '', r: '' }); }
+        ln.toks.forEach(function (t) { cur.push(t); });
+        var endGap = pg.vertical ? ln.bottom - botLine : botLine - ln.bottom;
+        prevShort = !reach || endGap > B * 1.5;
+      });
+    });
+    return paras;
+  };
+  function pdfParasHtml(paras, rep) {
+    return paras.map(function (p) {
+      var h = '';
+      p.forEach(function (t) {
+        var base = esc(t.c);
+        if (t.r) { h += '<ruby>' + base + '<rt>' + esc(t.r) + '</rt></ruby>'; rep.ruby++; }
+        else h += base;
+        var o = t.o.replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
+        var k = t.k.replace(/[^一二三四上中下甲乙丙丁天地人レ]/g, '');
+        if (o || k || t.l) {
+          h += '<span class="td-kt"' + (o ? ' data-o="' + esc(o.slice(0, 8)) + '"' : '') + (k ? ' data-k="' + esc(k.slice(0, 4)) + '"' : '') + (t.l ? ' data-l="' + esc(t.l.slice(0, 8)) + '"' : '') + '></span>';
+          rep.kunten = (rep.kunten || 0) + 1;
+        }
+      });
+      rep.paragraphs++;
+      return '<p>' + (h || '<br>') + '</p>';
+    }).join('');
+  }
+  /** PDF を読む。opt.pdfjs で pdf.js を渡せる（試験用） */
+  TD.parsePdf = function (buf, opt) {
+    opt = opt || {};
+    var rep = newReport('PDF');
+    return loadPdfJs().then(function (lib) {
+      return lib.getDocument({ data: new Uint8Array(buf), cMapUrl: PDFJS_BASE + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS_BASE + 'standard_fonts/', isEvalSupported: false }).promise;
+    }).then(function (doc) {
+      var pages = [], n = Math.min(doc.numPages, 200);
+      rep.pages = doc.numPages;
+      var chain = Promise.resolve();
+      for (var p = 1; p <= n; p++) (function (p) {
+        var pg; chain = chain.then(function () { return doc.getPage(p); }).then(function (pp) { pg = pp; return pp.getTextContent(); }).then(function (tc) {
+          var chars = [];
+          tc.items.forEach(function (it) { if (it.str != null) pdfItemChars(it, tc.styles[it.fontName], chars); });
+          pages.push({ chars: chars, view: pg.view });
+        });
+      })(p);
+      return chain.then(function () {
+        var all = [];
+        pages.forEach(function (pp) { pp.chars.forEach(function (ch) { if (ch.c && !/^\s$/.test(ch.c)) all.push(ch); }); });
+        var B = modeSize(all);
+        pages = pages.map(function (pp) {
+          var lay = TD.pdfLayoutPage(pp.chars, pp.view, B);
+          if (lay.stray) rep.skipped['ページ番号など、本文から離れた小さい字'] = (rep.skipped['ページ番号など、本文から離れた小さい字'] || 0) + lay.stray;
+          if (lay.horizontal) rep.horizontalPages = (rep.horizontalPages || 0) + 1;
+          return lay;
+        });
+        var paras = TD.pdfLinesToParagraphs(pages);
+        if (!paras.length) { var er = new Error('このPDFには文字が入っていません（紙を読み取った画像だけのPDFかもしれません）。文字の入ったPDF（ワープロで「PDFに保存」したもの）を選んでください'); er.forUser = true; throw er; }
+        var unknown = 0;
+        paras.forEach(function (p) { p.forEach(function (t) { if (t.c === '〓') unknown++; }); });
+        if (unknown) rep.changed['PDFの中で字が読めなかった所（〓にした）'] = unknown;
+        return { html: pdfParasHtml(paras, rep), report: rep, page: null, paras: paras };
+      });
+    });
+  };
+  // ==================================================================
   // 7. 読み込みの画面
   // ==================================================================
   var state = { file: null, buf: null, kind: '', result: null, html: '' };
@@ -12013,7 +13262,8 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     docx: { label: 'Word', icon: 'description' },
     jtd: { label: '一太郎', icon: 'article' },
     txt: { label: 'テキスト', icon: 'notes' },
-    tatero: { label: '縦郎', icon: 'history_edu' }
+    tatero: { label: '縦郎', icon: 'history_edu' },
+    pdf: { label: 'PDF', icon: 'picture_as_pdf' }
   };
   function kindOf(name) {
     var ext = (String(name).split('.').pop() || '').toLowerCase();
@@ -12021,6 +13271,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     if (ext === 'jtd' || ext === 'jtdc' || ext === 'jtt' || ext === 'jttc') return 'jtd';
     if (ext === 'txt' || ext === 'text' || ext === 'md') return 'txt';
     if (ext === 'tatero' || ext === 'tatero') return 'tatero';
+    if (ext === 'pdf') return 'pdf';
     if (ext === 'doc') return 'doc';
     if (ext === 'jaw' || ext === 'jbw' || ext === 'juw' || ext === 'jfw' || ext === 'jvw' || ext === 'jxw') return 'oldjtd';
     return '';
@@ -12059,14 +13310,14 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     $('#importForm').hidden = kind === 'tatero'; // 縦郎ファイルはもう縦書きなので、変える設定は要らない
     if (kind === 'doc') { showMessage('古いWordの形（.doc）は読めません。Wordで開いて「名前を付けて保存」で「Word文書（.docx）」にしてから読み込んでください。'); return; }
     if (kind === 'oldjtd') { showMessage('古い一太郎の形（' + file.name.split('.').pop() + '）は読めません。一太郎で開いて「名前を付けて保存」で一太郎文書（.jtd）か Word（.docx）にしてください。'); return; }
-    if (!kind) { showMessage('この形のファイルは読めません。Word（.docx）、一太郎（.jtd）、テキスト（.txt）、縦郎ファイル（.tatero・前の .tatero）を選んでください。'); return; }
+    if (!kind) { showMessage('この形のファイルは読めません。Word（.docx）、一太郎（.jtd）、PDF（.pdf）、テキスト（.txt）、縦郎ファイル（.tatero・前の .tatero）を選んでください。'); return; }
     if (file.size > 40 * 1024 * 1024) { showMessage('ファイルが大きすぎます（40MBまで）。'); return; }
     $('#importSummary').innerHTML = '<p class="muted">読み込んでいます…</p>';
     file.arrayBuffer().then(function (buf) {
       state.buf = buf;
       return parseCurrent();
     }).catch(function (e) {
-      console.error(e);
+      if (!e || !e.forUser) console.error(e);  // 知らせるだけの断り（文字のない PDF など）は、エラーとして残さない
       showMessage('読み込めませんでした：' + (e && e.message ? e.message : e));
     });
   };
@@ -12078,6 +13329,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       p = TD.parseDocx(state.buf, opt);
     } else if (state.kind === 'tatero') p = Promise.resolve(tateroResult(TD.parseTatero(state.buf)));
     else if (state.kind === 'jtd') p = Promise.resolve(TD.parseJtd(state.buf));
+    else if (state.kind === 'pdf') p = TD.parsePdf(state.buf);
     else p = Promise.resolve(TD.parseTxt(state.buf));
     return p.then(function (res) {
       state.result = res;
@@ -12130,6 +13382,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     add(rep.emphasis, '傍点');
     add(rep.footnotes, '注');
     add(rep.textboxes, 'テキストボックス');
+    add(rep.pages || 0, 'ページ');
     var chars = TD.textOf(f.holder).replace(/\s/g, '').length;
     sum.append(TD.el('p', { class: 'imp-head' }, [
       TD.el('span', { class: 'mi', text: KINDS[state.kind].icon }),
@@ -12147,7 +13400,8 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     }
     if (state.kind === 'tatero' && res0().tatero.customFonts.length) sum.append(TD.el('p', { class: 'imp-note', text: '追加したフォント「' + res0().tatero.customFonts.join('」「') + '」を使っています。フォントはファイルに入っていないので、この縦郎に同じフォントがないときは標準のフォントで出ます。' }));
     if (state.kind === 'jtd') sum.append(TD.el('p', { class: 'imp-note', text: '一太郎の形式は公開されていないため、文字と表だけを読みます。太字・文字の大きさ・図・ページの設定は入りません。きれいに移したいときは、一太郎で「名前を付けて保存」→ Word（.docx）にしてから読み込んでください。' }));
-    if (state.kind === 'jtd' && rep.kanbunLike) sum.append(TD.el('p', { class: 'import-warn', text: '漢文らしい段落が ' + rep.kanbunLike + ' あります。一太郎のファイルからは、送り仮名・返り点の小さい字（上付き・下付きなど）を見分けられないため、本文と同じ大きさの字で並び、字の位置がずれます。一太郎で「名前を付けて保存」→ Word（.docx）にしてから読み込むと、上付き・下付きの送り仮名・返り点は訓点として入る見込みです。読み込んだ後に、漢文モードで付け直すこともできます。' }));
+    if (state.kind === 'jtd' && rep.kanbunLike) sum.append(TD.el('p', { class: 'import-warn', text: '漢文らしい段落が ' + rep.kanbunLike + ' あります。一太郎のファイルからは、送り仮名・返り点の小さい字を見分けられないため、本文と同じ大きさの字で並び、字の位置がずれます。漢文は、一太郎で「PDFとして保存」したファイルを読み込んでください。PDF なら、字の大きさと位置から送り仮名（右下）・返り点（左下）を見分けて、訓点として入れます。' }));
+    if (state.kind === 'pdf') sum.append(TD.el('p', { class: 'imp-note', text: 'PDF は、字の大きさと位置を読み、本文の字の右の小さい字を送り仮名（字の横に重なっていればルビ）、左の小さい字を返り点にします。表・図・太字・文字の色は入りません。紙を読み取った画像だけの PDF は読めません。' + (rep.horizontalPages ? '横書きのページ（' + rep.horizontalPages + 'ページ）は、字だけを入れました。' : '') }));
     if (state.kind === 'jtd' && rep.jtdOther) sum.append(TD.el('p', { class: 'imp-skip', text: '一太郎の特別な書式（ルビ・割注などの見込み）' + rep.jtdOther + 'か所は、文字だけを入れたか、入れていません。' }));
     if (state.kind === 'docx') sum.append(TD.el('p', { class: 'imp-note', text: '横書きの表は、縦書きでは行が右から左へ並びます。図形・ヘッダー・フッターは入りません。' }));
     // 見本（初めの部分）
@@ -12251,7 +13505,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
       if (e.target.closest && e.target.closest('#dlgImport, #dlgImage, #dlgFonts')) return;
       var f = e.dataTransfer.files[0];
-      if (!/\.(docx|jtd|jtdc|txt|tatero|tatero)$/i.test(f.name)) return;
+      if (!/\.(docx|jtd|jtdc|txt|tatero|tatero|pdf)$/i.test(f.name)) return;
       e.preventDefault();
       resetImport();
       TD.openDialog('dlgImport');
@@ -12762,6 +14016,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
       if (t === 'SPAN') {
         var cl = n.classList;
         if (cl.contains('td-fn')) { out += self.footnote(n, st); return; }
+        if (cl.contains('td-shape')) return;
         if (cl.contains('td-kt')) { out += self.kunten(n, st); return; }
         if (cl.contains('td-bn')) { var bnv = n.getAttribute('data-bn') || ''; if (bnv) out += self.textRuns(bnv, Object.assign({}, st, { sup: true, u: false })); return; }
         if (cl.contains('td-sn')) { s.sup = true; }
@@ -13165,7 +14420,7 @@ body.kanbun-on #editor .td-kt { background: color-mix(in srgb, var(--accent) 12%
     var blob = TD.makeTateroBlob();
     TD.download(name, blob);
     TD.closeDialog('dlgExport');
-    TD.toast('「' + name + '」を書き出しました（全シート）。縦郎の「ファイル → Word・一太郎・縦郎のファイルを読み込む」で開けます。', { duration: 8000 });
+    TD.toast('「' + name + '」を書き出しました（全シート）。縦郎の「ファイル → Word・一太郎・PDF・縦郎のファイルを読み込む」で開けます。', { duration: 8000 });
   };
   /** .tatero（前の .tatero も）の中身を確かめて、文書の形にする。だめなら Error */
   TD.parseTatero = function (buf) {
